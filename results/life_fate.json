@@ -1,0 +1,130 @@
+{
+  "meta": {
+    "automaton_name": "Game of Life",
+    "source": "automata/examples/life.json",
+    "states": [
+      0,
+      1
+    ],
+    "radius": 1,
+    "boundary": "fixed",
+    "kind": "discrete",
+    "rule_kind": "counts",
+    "stochastic": false,
+    "seed": 0,
+    "grid_size": [
+      16,
+      16
+    ],
+    "count": 2000,
+    "max_steps": 200,
+    "labels": {
+      "stable": 0,
+      "cycle": 1
+    }
+  },
+  "settings": {
+    "epochs": 30,
+    "batch_size": 64,
+    "lr": 0.001,
+    "patience": 5,
+    "seed": 0
+  },
+  "history": [
+    {
+      "epoch": 1,
+      "train_loss": 0.6441374206542969,
+      "val_loss": 0.630773663520813
+    },
+    {
+      "epoch": 2,
+      "train_loss": 0.62577232837677,
+      "val_loss": 0.6261019110679626
+    },
+    {
+      "epoch": 3,
+      "train_loss": 0.6245116897991725,
+      "val_loss": 0.6241095066070557
+    },
+    {
+      "epoch": 4,
+      "train_loss": 0.6235002752712795,
+      "val_loss": 0.6301195621490479
+    },
+    {
+      "epoch": 5,
+      "train_loss": 0.625681243964604,
+      "val_loss": 0.6299239993095398
+    },
+    {
+      "epoch": 6,
+      "train_loss": 0.625952821799687,
+      "val_loss": 0.6234440207481384
+    },
+    {
+      "epoch": 7,
+      "train_loss": 0.6239341984476362,
+      "val_loss": 0.6250203251838684
+    },
+    {
+      "epoch": 8,
+      "train_loss": 0.6240833483423506,
+      "val_loss": 0.6243464946746826
+    },
+    {
+      "epoch": 9,
+      "train_loss": 0.6239558523041862,
+      "val_loss": 0.6247268319129944
+    },
+    {
+      "epoch": 10,
+      "train_loss": 0.6225991913250515,
+      "val_loss": 0.6273061037063599
+    },
+    {
+      "epoch": 11,
+      "train_loss": 0.6252246120997837,
+      "val_loss": 0.623349666595459
+    },
+    {
+      "epoch": 12,
+      "train_loss": 0.6269513865879603,
+      "val_loss": 0.6238411664962769
+    },
+    {
+      "epoch": 13,
+      "train_loss": 0.6238829629761832,
+      "val_loss": 0.623593270778656
+    },
+    {
+      "epoch": 14,
+      "train_loss": 0.6268983857972281,
+      "val_loss": 0.6234820485115051
+    },
+    {
+      "epoch": 15,
+      "train_loss": 0.6235823583602905,
+      "val_loss": 0.6266686916351318
+    },
+    {
+      "epoch": 16,
+      "train_loss": 0.6251289456231254,
+      "val_loss": 0.6234111785888672
+    }
+  ],
+  "best_epoch": 11,
+  "test_count": 300,
+  "test_class_counts": [
+    197,
+    103
+  ],
+  "test_accuracy": 0.6566666666666666,
+  "majority_baseline": {
+    "class": 0,
+    "test_accuracy": 0.6566666666666666
+  },
+  "density_baseline": {
+    "stable_at_or_below": 0.6015625,
+    "test_accuracy": 0.6466666666666666
+  }
+}

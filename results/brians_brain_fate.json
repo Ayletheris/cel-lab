@@ -1,0 +1,126 @@
+{
+  "meta": {
+    "automaton_name": "Brian's Brain",
+    "source": "automata/examples/brians_brain.json",
+    "states": [
+      0,
+      1,
+      2
+    ],
+    "radius": 1,
+    "boundary": "toroidal",
+    "kind": "discrete",
+    "rule_kind": "counts",
+    "stochastic": false,
+    "seed": 0,
+    "grid_size": [
+      16,
+      16
+    ],
+    "count": 2000,
+    "max_steps": 200,
+    "labels": {
+      "stable": 0,
+      "cycle": 1
+    }
+  },
+  "settings": {
+    "epochs": 30,
+    "batch_size": 64,
+    "lr": 0.001,
+    "patience": 5,
+    "seed": 0
+  },
+  "history": [
+    {
+      "epoch": 1,
+      "train_loss": 0.6684808250835964,
+      "val_loss": 0.6635648608207703
+    },
+    {
+      "epoch": 2,
+      "train_loss": 0.6636949188368662,
+      "val_loss": 0.6597245335578918
+    },
+    {
+      "epoch": 3,
+      "train_loss": 0.6580110331944057,
+      "val_loss": 0.6576452255249023
+    },
+    {
+      "epoch": 4,
+      "train_loss": 0.6616345078604562,
+      "val_loss": 0.6559566259384155
+    },
+    {
+      "epoch": 5,
+      "train_loss": 0.6603070187568665,
+      "val_loss": 0.654841423034668
+    },
+    {
+      "epoch": 6,
+      "train_loss": 0.6625403533663069,
+      "val_loss": 0.6551347970962524
+    },
+    {
+      "epoch": 7,
+      "train_loss": 0.6582016253471374,
+      "val_loss": 0.6540768146514893
+    },
+    {
+      "epoch": 8,
+      "train_loss": 0.65867319890431,
+      "val_loss": 0.6541250348091125
+    },
+    {
+      "epoch": 9,
+      "train_loss": 0.6580041405132838,
+      "val_loss": 0.6545013189315796
+    },
+    {
+      "epoch": 10,
+      "train_loss": 0.6576352722304208,
+      "val_loss": 0.6536155939102173
+    },
+    {
+      "epoch": 11,
+      "train_loss": 0.6601548389026097,
+      "val_loss": 0.6561591625213623
+    },
+    {
+      "epoch": 12,
+      "train_loss": 0.6593296160016741,
+      "val_loss": 0.6540549993515015
+    },
+    {
+      "epoch": 13,
+      "train_loss": 0.6589179400035313,
+      "val_loss": 0.6549445986747742
+    },
+    {
+      "epoch": 14,
+      "train_loss": 0.6578030058315822,
+      "val_loss": 0.6538162231445312
+    },
+    {
+      "epoch": 15,
+      "train_loss": 0.6589960094860622,
+      "val_loss": 0.6552236676216125
+    }
+  ],
+  "best_epoch": 10,
+  "test_count": 300,
+  "test_class_counts": [
+    91,
+    209
+  ],
+  "test_accuracy": 0.6966666666666667,
+  "majority_baseline": {
+    "class": 1,
+    "test_accuracy": 0.6966666666666667
+  },
+  "density_baseline": {
+    "stable_at_or_below": 0.171875,
+    "test_accuracy": 0.6533333333333333
+  }
+}
