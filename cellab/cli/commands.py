@@ -27,6 +27,7 @@ HELP = """folosire: python -m cellab.cli <comanda> fisier.json [optiuni]
 comenzi:
   run          ruleaza automatul N generatii si salveaza starea finala
   validate     verifica fisierul json si arata problemele
+  dataset      genereaza perechi de grile pentru antrenarea retelei
   state-after  Q1: arata starea dupa N generatii (N = --generations)
   count        Q4: cate celule din fiecare tip sunt dupa N generatii
   stable       Q2: de la ce generatie grila nu se mai schimba
@@ -155,6 +156,43 @@ def validate_command(argv) -> int:
     return 1 if has_errors else 0
 
 
+def dataset_command(argv) -> int:
+    """Primește argumentele comenzii și generează un fișier cu perechi de grile."""
+    from cellab.ml.dataset import build_dataset, save_dataset
+
+    parser = argparse.ArgumentParser(prog="python -m cellab.cli dataset",
+                                     description="genereaza perechi (grila t, grila t+1) pentru retea")
+    parser.add_argument("automaton", help="fisierul json al automatului")
+    parser.add_argument("--simulations", type=int, default=500)
+    parser.add_argument("--steps", type=int, default=20)
+    parser.add_argument("--size", type=int, default=32)
+    parser.add_argument("--big-size", type=int, default=64)
+    parser.add_argument("--seed", type=int, default=0)
+    parser.add_argument("--out", help="implicit data/datasets/<nume fisier>.npz")
+    args = parser.parse_args(argv)
+    if args.out is None:
+        out = "data/datasets/" + Path(args.automaton).stem + ".npz"
+    else:
+        out = args.out
+    data = build_dataset(args.automaton, args.simulations, args.steps,
+                         args.size, args.big_size, args.seed)
+    save_dataset(data, out)
+    print_summary(data)
+    print("salvat in", out)
+    return 0
+
+
+def print_summary(data):
+    """Primește un set și afișează perechile din fiecare subset și celulele fiecărei stări."""
+    for name in ["train", "val", "test"]:
+        count = int(np.sum(data["split"] == name))
+        print(name + ":", count, "perechi")
+    if data["x"].dtype.kind == "i":
+        values, counts = np.unique(data["x"], return_counts=True)
+        for i in range(len(values)):
+            print("  starea", values[i], ":", counts[i], "celule")
+
+
 def question_parser(name, description):
     """parser comun pt intrebari: fisierul json + parametrii experimentului"""
     parser = argparse.ArgumentParser(prog=f"python -m cellab.cli {name}", description=description)
@@ -239,6 +277,7 @@ def cycle_command(argv) -> int:
 COMMANDS = {
     "run": run_command,
     "validate": validate_command,
+    "dataset": dataset_command,
     "state-after": state_after_command,
     "count": count_command,
     "stable": stable_command,
