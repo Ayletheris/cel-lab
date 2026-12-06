@@ -1,0 +1,18 @@
+{
+  "automaton": "automata/examples/forest_fire_random.json",
+  "dataset": "data/datasets/forest_fire_random.npz",
+  "model": "models/forest_fire_random.pt",
+  "split": "test",
+  "test_grids": 300,
+  "empty_to_tree": 0.04932870715856552,
+  "tree_to_fire": 0.01103710662573576,
+  "expected": {
+    "empty_to_tree": 0.05,
+    "tree_to_fire": 0.01
+  },
+  "absolute_error": {
+    "empty_to_tree": 0.0006712928414344815,
+    "tree_to_fire": 0.0010371066257357595
+  },
+  "tolerance": 0.01
+}
