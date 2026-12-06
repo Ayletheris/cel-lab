@@ -10,10 +10,13 @@ rulare (din folderul cel-lab):
     .venv\\Scripts\\python scripts/demo_l6.py
 """
 
+import sys
 import tempfile
 from pathlib import Path
 
 import numpy as np
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from cellab.cli.render import render_text
 from cellab.core.experiment import Experiment
