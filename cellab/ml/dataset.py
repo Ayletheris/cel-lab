@@ -4,6 +4,8 @@ import json
 
 import numpy as np
 
+from cellab.core.model import State
+from cellab.core.step import step
 
 NUMERIC_MAX = 100.0
 
@@ -53,3 +55,20 @@ def grid_size_for(automaton, size):
     if automaton.grid_size[0] == 1:
         return (1, size * 4)
     return (size, size)
+
+
+def simulate(automaton, shape, steps, rng):
+    """Primește un automat și întoarce listele de grile înainte și după fiecare pas păstrat."""
+    density = rng.uniform(0.1, 0.6)
+    state = State(grid=random_grid(automaton, shape, density, rng), generation=0)
+    xs = []
+    ys = []
+    for _ in range(steps):
+        new_state = step(automaton, state, rng)
+        is_empty = not np.any(state.grid)
+        is_same = np.array_equal(new_state.grid, state.grid)
+        if not (is_empty and is_same):
+            xs.append(state.grid)
+            ys.append(new_state.grid)
+        state = new_state
+    return xs, ys
