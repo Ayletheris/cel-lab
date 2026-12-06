@@ -28,6 +28,7 @@ comenzi:
   run          ruleaza automatul N generatii si salveaza starea finala
   validate     verifica fisierul json si arata problemele
   dataset      genereaza perechi de grile pentru antrenarea retelei
+  labels       genereaza etichete stabil sau ciclu pentru grile aleatoare
   state-after  Q1: arata starea dupa N generatii (N = --generations)
   count        Q4: cate celule din fiecare tip sunt dupa N generatii
   stable       Q2: de la ce generatie grila nu se mai schimba
@@ -193,6 +194,43 @@ def print_summary(data):
             print("  starea", values[i], ":", counts[i], "celule")
 
 
+def labels_parser():
+    """Întoarce parserul argumentelor pentru comanda labels."""
+    parser = argparse.ArgumentParser(prog="python -m cellab.cli labels",
+                                     description="genereaza grile etichetate stabil sau ciclu")
+    parser.add_argument("automaton", help="fisierul json al automatului")
+    parser.add_argument("--count", type=int, default=2000)
+    parser.add_argument("--size", type=int, default=16)
+    parser.add_argument("--max-steps", type=int, default=200)
+    parser.add_argument("--seed", type=int, default=0)
+    parser.add_argument("--out", help="implicit data/datasets/<nume fisier>_labels.npz")
+    return parser
+
+
+def labels_command(argv) -> int:
+    """Primește argumentele comenzii și salvează grile cu etichete stabil sau ciclu."""
+    from cellab.ml.labels import CLASS_COUNT, CYCLE, STABLE, build_labels, save_labels
+
+    args = labels_parser().parse_args(argv)
+    if args.out is None:
+        out = "data/datasets/" + Path(args.automaton).stem + "_labels.npz"
+    else:
+        out = args.out
+    try:
+        data = build_labels(args.automaton, args.count, args.size, args.max_steps, args.seed)
+    except ValueError as error:
+        if "probabilitate" in str(error):
+            print("eroare: automatul are probabilitati, nu se pot calcula etichete", file=sys.stderr)
+            return 2
+        raise
+    save_labels(data, out)
+    counts = np.bincount(data["label"], minlength=CLASS_COUNT)
+    print("stabile:", counts[STABLE])
+    print("ciclu:", counts[CYCLE])
+    print("salvat in", out)
+    return 0
+
+
 def question_parser(name, description):
     """parser comun pt intrebari: fisierul json + parametrii experimentului"""
     parser = argparse.ArgumentParser(prog=f"python -m cellab.cli {name}", description=description)
@@ -278,6 +316,7 @@ COMMANDS = {
     "run": run_command,
     "validate": validate_command,
     "dataset": dataset_command,
+    "labels": labels_command,
     "state-after": state_after_command,
     "count": count_command,
     "stable": stable_command,
