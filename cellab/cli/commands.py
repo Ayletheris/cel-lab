@@ -22,12 +22,13 @@ from cellab.io import load_automaton, load_initial_state, load_state, save_state
 from cellab.questions.basic import count_all, state_after
 from cellab.questions.stability import MAX_STEPS, find_cycle, find_stable, generation_in_cycle
 
-HELP = """folosire: python -m cellab.cli <comanda> fisier.json [optiuni]
+HELP = """folosire: python -m cellab.cli <comanda> [argumente] [optiuni]
 
 comenzi:
   run          ruleaza automatul N generatii si salveaza starea finala
   validate     verifica fisierul json si arata problemele
   dataset      genereaza perechi de grile pentru antrenarea retelei
+  train        antreneaza reteaua pe un set de date .npz
   labels       genereaza etichete stabil sau ciclu pentru grile aleatoare
   state-after  Q1: arata starea dupa N generatii (N = --generations)
   count        Q4: cate celule din fiecare tip sunt dupa N generatii
@@ -183,6 +184,43 @@ def dataset_command(argv) -> int:
     return 0
 
 
+def train_command(argv) -> int:
+    """Antrenează rețeaua și afișează calea modelului salvat."""
+    parser = argparse.ArgumentParser(
+        prog="python -m cellab.cli train",
+        description="antreneaza reteaua pe un set de date",
+    )
+    parser.add_argument("dataset", help="fisierul .npz facut cu comanda dataset")
+    parser.add_argument("--epochs", type=int, default=30)
+    parser.add_argument("--batch-size", type=int, default=64)
+    parser.add_argument("--lr", type=float, default=0.001)
+    parser.add_argument("--patience", type=int, default=5)
+    parser.add_argument("--seed", type=int, default=0)
+    parser.add_argument("--out", help="implicit models/<nume set>.pt")
+    args = parser.parse_args(argv)
+
+    try:
+        from cellab.ml.train import train
+    except ImportError:
+        print("instaleaza torch: pip install torch --index-url https://download.pytorch.org/whl/cpu")
+        return 2
+
+    out = args.out
+    if out is None:
+        out = f"models/{Path(args.dataset).stem}.pt"
+    _, _, history = train(
+        args.dataset,
+        epochs=args.epochs,
+        batch_size=args.batch_size,
+        lr=args.lr,
+        patience=args.patience,
+        seed=args.seed,
+        out=out,
+    )
+    print("gata dupa", len(history), "epoci, model salvat in", out)
+    return 0
+
+
 def print_summary(data):
     """Primește un set și afișează perechile din fiecare subset și celulele fiecărei stări."""
     for name in ["train", "val", "test"]:
@@ -316,6 +354,7 @@ COMMANDS = {
     "run": run_command,
     "validate": validate_command,
     "dataset": dataset_command,
+    "train": train_command,
     "labels": labels_command,
     "state-after": state_after_command,
     "count": count_command,
