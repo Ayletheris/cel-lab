@@ -52,7 +52,9 @@ Tabelul complet include train, validare, test, grile mari, verificarea pe mai mu
 
 ### Predicția coloanei centrale din Rule 30
 
-Regula locală Rule 30 calculează următorul bit din trei celule vecine. În experimentul pe coloana centrală, rețeaua primește doar ultimii `k` biți din centru. Celulele din stânga și din dreapta lipsesc din intrare. Pentru `k = 16`, acuratețea este 76,8% pe train și 49,8% pe test, față de 48,9% pe test pentru baseline-ul majoritar. Pentru `k = 64`, acuratețea este 100% pe train și 46,9% pe test. Diferența indică supraînvățare. În acest experiment, modelul nu a prezis fiabil coloana centrală din istoricul ei.
+În Life, rețeaua vede toată vecinătatea necesară pentru calcularea stării următoare și clasifică corect toate cele 512 vecinătăți. Și pasul local din Rule 30 este determinist și se reduce la opt triplete. În experimentul pe coloana centrală, rețeaua primește doar ultimii `k` biți din centru. Celulele din stânga și din dreapta lipsesc din intrare. Pentru `k = 16`, acuratețea este 76,8% pe train și 49,8% pe test. Clasa majoritară din train obține 48,9% pe test, iar clasa majoritară din porțiunea de test reprezintă 51,1% din acea porțiune. Pentru `k = 64`, acuratețea este 100% pe train și 46,9% pe test. Diferența indică supraînvățare în acest experiment.
+
+Coloana centrală este un șir determinist. Stephen Wolfram a formulat trei probleme despre șirul infinit, privind periodicitatea, frecvența celor doi biți și costul de calcul al celui de-al `n`-lea bit. Scorurile noastre măsoară generalizarea unui model cu istoric finit. [Wolfram Rule 30 Prizes](https://rule30prize.org/)
 
 Experimentul se rulează din rădăcina proiectului cu `python -m cellab.ml.rule30_center` după instalarea dependențelor opționale ML. Ferestrele se împart cronologic în 70% antrenare, 15% validare și 15% test, după poziția bitului țintă. Ferestrele vecine de la granița seturilor pot împărți biți din trecut. În [rezultate](../../results/rule30_center.json), `majority_baseline` prezice mereu bitul majoritar din antrenare, iar `majority_fraction` arată frecvența clasei majoritare din fiecare segment.
 
