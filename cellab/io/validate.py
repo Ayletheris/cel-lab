@@ -177,6 +177,10 @@ def validate(automaton: Automaton | dict) -> list[str]:
                 reference(value, f"{path}.table")
             covered.extend(value for value in (0, 1) if value in states)
             continue
+        if kind == "agent":
+            # modelele agent sunt scrise in python si se ocupa de toate starile
+            covered.extend(states)
+            continue
         if kind != "count":
             error(f"{path}: tip de regula necunoscut.")
             continue

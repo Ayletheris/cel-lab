@@ -103,6 +103,19 @@ def _count_states(count, states, path):
         _require(count in states, f"{path}.count: stare nedeclarata.")
 
 
+def _agent_rule(rules):
+    """o singura regula de tip agent: {"type": "agent", "model": "langton", "params": {}}"""
+    from cellab.core.agents import MODELS
+
+    _require(len(rules) == 1, "rules: este permisa exact o regula agent.")
+    rule = rules[0]
+    _object(rule, {"type", "model", "params"}, {"type", "model"}, "rules[0]")
+    _require(rule["model"] in MODELS, "rules[0].model: model necunoscut.")
+    if "params" in rule:
+        _require(isinstance(rule["params"], dict), "rules[0].params: se asteapta un obiect.")
+    return rule
+
+
 def _ml_options(ml):
     """optiunile pentru setul de date ml (ex. sandpile are doar numere intregi mici)"""
     _object(ml, {"numeric_max", "integer_values", "density"}, set(), "ml")
@@ -125,9 +138,11 @@ def _rules(rules, states, neighborhood, height):
     for index, rule in enumerate(rules):
         _require(isinstance(rule, dict), f"rules[{index}]: se asteapta un obiect.")
     kind = rules[0].get("type")
-    _require(kind in ("count", "table", "numeric"), "rules.type: tip necunoscut.")
+    _require(kind in ("count", "table", "numeric", "agent"), "rules.type: tip necunoscut.")
     _require(all(rule.get("type") == kind for rule in rules),
              "rules: nu se pot combina tipuri diferite.")
+    if kind == "agent":
+        return _agent_rule(rules)
     if kind != "count":
         _require(len(rules) == 1, "rules: este permisa exact o regula table sau numeric.")
         rule = rules[0]

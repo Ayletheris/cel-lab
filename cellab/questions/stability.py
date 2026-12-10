@@ -12,6 +12,7 @@ import hashlib
 
 import numpy as np
 
+from cellab.core.agents import is_random_agent
 from cellab.core.model import Automaton, State
 from cellab.core.step import step
 
@@ -19,7 +20,9 @@ MAX_STEPS = 10000
 
 
 def has_probability(automaton: Automaton) -> bool:
-    """true daca vreo regula are "prob" (automat cu sansa)"""
+    """true daca vreo regula are "prob" (automat cu sansa) sau modelul agent foloseste sansa"""
+    if isinstance(automaton.rules, dict) and automaton.rules.get("type") == "agent":
+        return is_random_agent(automaton.rules)
     if not isinstance(automaton.rules, list):
         return False
     for rule in automaton.rules:
