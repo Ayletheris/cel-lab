@@ -67,6 +67,11 @@ def all_neighborhoods_test(model, meta):
     return {"total": len(patches), "correct": correct}
 
 
+def is_forest_fire(meta):
+    """learned_probabilities stie doar regulile de la forest fire"""
+    return meta["automaton_name"].startswith("Forest Fire")
+
+
 def evaluate(model_path, dataset_path, out=None):
     """Calculează scorurile pe train, validare și test; testul este cel raportat."""
     from cellab.ml.predict import load_model, predict
@@ -90,11 +95,13 @@ def evaluate(model_path, dataset_path, out=None):
 
     big_predicted = predict(model, data["big_x"], meta)
     result["network"]["big"] = metrics(big_predicted, data["big_y"], meta)
-    x_test, _ = part(data, "test")
+    x_test, y_test = part(data, "test")
     if meta["stochastic"]:
-        from cellab.ml.probability import learned_probabilities
+        from cellab.ml.probability import compare_transitions, learned_probabilities
 
-        result["learned_probabilities"] = learned_probabilities(model, x_test, meta)
+        result["transitions"] = compare_transitions(model, x_test, y_test, meta)
+        if is_forest_fire(meta):
+            result["learned_probabilities"] = learned_probabilities(model, x_test, meta)
     else:
         result["rollout"] = rollout_accuracy(model, meta, x_test)
         is_2d = meta["grid_size"][0] > 1

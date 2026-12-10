@@ -72,3 +72,11 @@ Pentru reproducere, rulați din rădăcina proiectului.
 python -m cellab.cli dataset automata/examples/life.json --simulations 200 --steps 10 --size 24 --seed 0 --out data/datasets/life_control.npz
 python -m cellab.ml.control data/datasets/life_control.npz
 ```
+
+## Toate automatele din lista profei
+
+### Memoria pusa in stari (Epidemic)
+
+Reteaua vede doar grila de acum. Daca o celula bolnava ar avea o singura stare I, din grila nu s-ar vedea de cate ture e bolnava, deci nici reteaua, nici simulatorul n-ar sti cand trece in R. De aceea fiecare tura are starea ei: I1, I2, I3, apoi R. O celula sanatoasa se imbolnaveste daca are cel putin 2 vecini in I1, I2 sau I3 adunati (`"count": [1, 2, 3]` in JSON). Asa tot ce trebuie tinut minte se vede in grila, iar reteaua invata regula ca la Life.
+
+Varianta `epidemic_random` are sansa 0.3 de infectare. Acolo comparam, pe test, cat de des trece fiecare stare in fiecare stare in simulator si cat zice reteaua (cheia `transitions` din rezultate).

@@ -62,6 +62,12 @@ def apply_rules(
             for value in range(modulus):
                 counts = np.where(next_state == value, counts_for(value), counts)
             return counts
+        if isinstance(state, (list, tuple)):
+            # o lista de stari: adunam vecinii din toate (ex. I1 + I2 + I3 la epidemic)
+            total = np.zeros(grid.shape, dtype=int)
+            for one_state in state:
+                total = total + counts_for(one_state)
+            return total
         if state not in saved_counts:
             saved_counts[state] = count_neighbors(grid, state, kernel, boundary)
         return saved_counts[state]

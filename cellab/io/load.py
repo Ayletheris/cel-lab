@@ -91,6 +91,18 @@ def _more_than_rule(rule, states, path):
     return converted
 
 
+def _count_states(count, states, path):
+    """count e o stare sau o lista de stari (atunci se aduna vecinii din toate)"""
+    if isinstance(count, list):
+        _require(bool(count), f"{path}.count: lista nevida necesara.")
+        for value in count:
+            _integer(value, f"{path}.count")
+            _require(value in states, f"{path}.count: stare nedeclarata.")
+    else:
+        _integer(count, f"{path}.count")
+        _require(count in states, f"{path}.count: stare nedeclarata.")
+
+
 def _ml_options(ml):
     """optiunile pentru setul de date ml (ex. sandpile are doar numere intregi mici)"""
     _object(ml, {"numeric_max", "integer_values", "density"}, set(), "ml")
@@ -151,10 +163,12 @@ def _rules(rules, states, neighborhood, height):
             prob = rule["prob"]
             _require(type(prob) in (int, float) and 0 <= prob <= 1,
                      f"{path}.prob: probabilitatea trebuie sa fie intre 0 si 1.")
-        for key in ("from", "count", "to", "otherwise"):
+        for key in ("from", "to", "otherwise"):
             if key in rule:
                 _integer(rule[key], f"{path}.{key}")
                 _require(rule[key] in states, f"{path}.{key}: stare nedeclarata.")
+        if "count" in rule:
+            _count_states(rule["count"], states, path)
         if conditional:
             counts = rule["in"]
             _require(isinstance(counts, list) and bool(counts), f"{path}.in: lista nevida necesara.")

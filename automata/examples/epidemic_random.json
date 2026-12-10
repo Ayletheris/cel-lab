@@ -1,0 +1,16 @@
+{
+  "name": "Epidemic Random",
+  "version": 1,
+  "grid": {"width": 40, "height": 40, "boundary": "wrap"},
+  "states": [0, 1, 2, 3, 4],
+  "neighborhood": {"type": "moore", "radius": 1},
+  "rules": [
+    {"type": "count", "from": 0, "count": [1, 2, 3], "in": [2, 3, 4, 5, 6, 7, 8], "to": 1, "prob": 0.3},
+    {"type": "count", "from": 1, "to": 2},
+    {"type": "count", "from": 2, "to": 3},
+    {"type": "count", "from": 3, "to": 4},
+    {"type": "count", "from": 4, "to": 4}
+  ],
+  "init": {"type": "random", "percentages": {"0": 95, "1": 5}, "seed": 1},
+  "ml": {"density": [0.05, 0.3]}
+}

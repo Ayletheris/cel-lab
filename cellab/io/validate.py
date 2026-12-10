@@ -107,6 +107,11 @@ def validate(automaton: Automaton | dict) -> list[str]:
         error("states contine stari duplicate.")
 
     def reference(value, path):
+        if isinstance(value, list) and value:
+            # lista de stari (ex. "count": [1, 2, 3])
+            for item in value:
+                reference(item, path)
+            return
         if isinstance(value, dict) and "next_mod" in value:
             modulus = value["next_mod"]
             if type(modulus) is not int or modulus <= 0:

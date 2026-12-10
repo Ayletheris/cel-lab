@@ -30,3 +30,26 @@ def learned_probabilities(model, x, meta):
         "empty_to_tree": float(np.mean(empty_values)),
         "tree_to_fire": float(np.mean(lonely_tree_values)),
     }
+
+
+def compare_transitions(model, x, y, meta):
+    """pentru fiecare stare: cat de des trece in fiecare stare in date (simulator)
+    si cat zice reteaua in medie. merge pentru orice automat cu prob"""
+    probabilities = predict_proba(model, x, meta)
+    states = meta["states"]
+    result = {}
+    for from_position in range(len(states)):
+        from_state = states[from_position]
+        cells = x == from_state
+        if not cells.any():
+            continue
+        simulator = {}
+        network = {}
+        for to_position in range(len(states)):
+            to_state = states[to_position]
+            went_there = y[cells] == to_state
+            simulator[str(to_state)] = float(went_there.mean())
+            network_values = probabilities[:, to_position][cells]
+            network[str(to_state)] = float(network_values.mean())
+        result[str(from_state)] = {"simulator": simulator, "network": network}
+    return result
