@@ -264,6 +264,163 @@ def unhappy_count(grid, boundary, threshold=0.4):
     return len(unhappy_agents(grid, boundary, threshold))
 
 
+# ---------- ecosistem: iarba, iepuri, vulpi ----------
+# 0 = gol, 1 = iarba, 2..5 = iepure cu energia 1..4, 6..9 = vulpe cu energia 1..4
+GRASS = 1
+FIRST_RABBIT = 2
+FIRST_FOX = 6
+MAX_ENERGY = 4
+RABBIT = "rabbit"
+FOX = "fox"
+NEIGHBOR_MOVES = [(-1, 0), (1, 0), (0, -1), (0, 1)]
+
+
+def is_rabbit(state):
+    """true daca in celula e un iepure"""
+    return FIRST_RABBIT <= state < FIRST_RABBIT + MAX_ENERGY
+
+
+def is_fox(state):
+    """true daca in celula e o vulpe"""
+    return FIRST_FOX <= state < FIRST_FOX + MAX_ENERGY
+
+
+def energy(state):
+    """energia animalului din celula (1..4)"""
+    if is_rabbit(state):
+        return state - FIRST_RABBIT + 1
+    return state - FIRST_FOX + 1
+
+
+def make_animal(kind, energy_left):
+    """starea pentru un iepure sau o vulpe cu energia data"""
+    if kind == RABBIT:
+        return FIRST_RABBIT + energy_left - 1
+    return FIRST_FOX + energy_left - 1
+
+
+def grow_grass(grid, grass_chance, rng):
+    """fiecare celula goala devine iarba cu sansa grass_chance"""
+    chances = rng.random(grid.shape)
+    grows = np.logical_and(grid == EMPTY, chances < grass_chance)
+    grid[grows] = GRASS
+
+
+def neighbor_cells(grid, r, c, boundary):
+    """cei 4 vecini (sus, jos, stanga, dreapta) care sunt in grila"""
+    height, width = grid.shape
+    result = []
+    for row_change, column_change in NEIGHBOR_MOVES:
+        new_r = r + row_change
+        new_c = c + column_change
+        if boundary == "toroidal":
+            new_r = new_r % height
+            new_c = new_c % width
+        elif new_r < 0 or new_r >= height or new_c < 0 or new_c >= width:
+            continue
+        result.append((new_r, new_c))
+    return result
+
+
+def cells_with(grid, cells, wanted):
+    """din lista cells, doar celulele pentru care wanted(stare) e true"""
+    result = []
+    for r, c in cells:
+        if wanted(grid[r, c]):
+            result.append((r, c))
+    return result
+
+
+def pick(cells, rng):
+    """o celula aleasa la intamplare din lista"""
+    return cells[rng.integers(len(cells))]
+
+
+def is_grass(state):
+    """true daca in celula e iarba"""
+    return state == GRASS
+
+
+def is_empty(state):
+    """true daca celula e goala"""
+    return state == EMPTY
+
+
+def is_empty_or_grass(state):
+    """true daca o vulpe poate merge acolo fara sa manance"""
+    return state == EMPTY or state == GRASS
+
+
+def choose_target(grid, r, c, kind, boundary, rng):
+    """unde merge animalul si daca mananca: intai mancarea, altfel un loc liber"""
+    neighbors = neighbor_cells(grid, r, c, boundary)
+    if kind == RABBIT:
+        food = cells_with(grid, neighbors, is_grass)
+        free = cells_with(grid, neighbors, is_empty)
+    else:
+        food = cells_with(grid, neighbors, is_rabbit)
+        free = cells_with(grid, neighbors, is_empty_or_grass)
+    if len(food) > 0:
+        return pick(food, rng), True
+    if len(free) > 0:
+        return pick(free, rng), False
+    return (r, c), False
+
+
+def place_baby(grid, kind, acted, rng):
+    """un pui cu energia 2 pe o celula de iarba aleasa oriunde in grila"""
+    grass_cells = np.argwhere(grid == GRASS)
+    if len(grass_cells) == 0:
+        return
+    r, c = pick(grass_cells, rng)
+    grid[r, c] = make_animal(kind, 2)
+    acted[r, c] = True
+
+
+def move_animal(grid, r, c, boundary, acted, rng):
+    """un animal pierde o energie, apoi mananca sau se muta; daca a mancat face un pui"""
+    state = grid[r, c]
+    if is_rabbit(state):
+        kind = RABBIT
+    else:
+        kind = FOX
+    energy_left = energy(state) - 1
+    grid[r, c] = EMPTY
+    if energy_left == 0:
+        return                                   # a murit de foame
+    target, ate = choose_target(grid, r, c, kind, boundary, rng)
+    if ate:
+        energy_left = MAX_ENERGY
+    grid[target[0], target[1]] = make_animal(kind, energy_left)
+    acted[target[0], target[1]] = True
+    if ate:
+        place_baby(grid, kind, acted, rng)
+
+
+def ecosystem(grid, params, boundary, rng):
+    """un pas: creste iarba, apoi fiecare animal, intr-o ordine aleatoare"""
+    new_grid = grid.copy()
+    grow_grass(new_grid, params.get("grass_p", 0.05), rng)
+    acted = np.zeros(grid.shape, dtype=bool)     # animale care s-au miscat deja in pasul asta
+    animals = np.argwhere(grid >= FIRST_RABBIT)
+    order = rng.permutation(len(animals))
+    for index in order:
+        r, c = animals[index]
+        if acted[r, c]:
+            continue                             # aici a ajuns deja alt animal in pasul asta
+        if new_grid[r, c] < FIRST_RABBIT:
+            continue                             # animalul a fost mancat
+        move_animal(new_grid, r, c, boundary, acted, rng)
+    return new_grid
+
+
+def population(grid):
+    """cati iepuri si cate vulpi sunt in grila"""
+    rabbits = int(np.sum(np.logical_and(grid >= FIRST_RABBIT, grid < FIRST_FOX)))
+    foxes = int(np.sum(grid >= FIRST_FOX))
+    return rabbits, foxes
+
+
 # numele modelului -> functia care face un pas
 MODELS = {
     "identity": identity,
@@ -271,10 +428,11 @@ MODELS = {
     "traffic": traffic,
     "falling_sand": falling_sand,
     "schelling": schelling,
+    "ecosystem": ecosystem,
 }
 
 # modelele care folosesc numere aleatoare (rng)
-RANDOM_MODELS = {"schelling"}
+RANDOM_MODELS = {"schelling", "ecosystem"}
 
 
 def model_params(rule):

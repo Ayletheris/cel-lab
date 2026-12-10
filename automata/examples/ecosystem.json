@@ -1,0 +1,9 @@
+{
+  "name": "Ecosystem",
+  "version": 1,
+  "grid": {"width": 40, "height": 40, "boundary": "wrap"},
+  "states": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9],
+  "neighborhood": {"type": "von_neumann", "radius": 1},
+  "rules": [{"type": "agent", "model": "ecosystem", "params": {"grass_p": 0.1}}],
+  "init": {"type": "random", "percentages": {"0": 44, "1": 50, "5": 5, "9": 1}, "seed": 1}
+}

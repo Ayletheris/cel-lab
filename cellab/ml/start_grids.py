@@ -39,10 +39,18 @@ def sand_start(height, width, density, rng):
     return grid
 
 
+def ecosystem_start(height, width, density, rng):
+    """iarba, iepuri si vulpi in proportii ca in ecosystem.json (density nu conteaza)"""
+    states = [0, 1, 5, 9]                 # gol, iarba, iepure plin, vulpe plina
+    chances = [0.44, 0.5, 0.05, 0.01]
+    return rng.choice(states, size=(height, width), p=chances)
+
+
 # numele modelului agent -> functia care face grila de start
 START_GRIDS = {
     "langton": langton_start,
     "falling_sand": sand_start,
+    "ecosystem": ecosystem_start,
 }
 
 
