@@ -1,0 +1,175 @@
+{
+  "sizes": {
+    "life": [
+      {
+        "shape": [
+          64,
+          64
+        ],
+        "accuracy": 1.0,
+        "simulator_seconds": 0.0006126599997514859,
+        "network_seconds": 0.003095960000064224
+      },
+      {
+        "shape": [
+          128,
+          128
+        ],
+        "accuracy": 1.0,
+        "simulator_seconds": 0.0010636599996360018,
+        "network_seconds": 0.0024936600006185473
+      },
+      {
+        "shape": [
+          256,
+          256
+        ],
+        "accuracy": 1.0,
+        "simulator_seconds": 0.003517759998794645,
+        "network_seconds": 0.010866040000109933
+      },
+      {
+        "shape": [
+          512,
+          512
+        ],
+        "accuracy": 1.0,
+        "simulator_seconds": 0.015700019997893833,
+        "network_seconds": 0.045294940000167115
+      },
+      {
+        "shape": [
+          1024,
+          1024
+        ],
+        "accuracy": 1.0,
+        "simulator_seconds": 0.06423863999953028,
+        "network_seconds": 0.2072939999983646
+      }
+    ],
+    "brians_brain": [
+      {
+        "shape": [
+          64,
+          64
+        ],
+        "accuracy": 1.0,
+        "simulator_seconds": 0.0003202799998689443,
+        "network_seconds": 0.0009949799976311624
+      },
+      {
+        "shape": [
+          128,
+          128
+        ],
+        "accuracy": 1.0,
+        "simulator_seconds": 0.0008137599972542376,
+        "network_seconds": 0.003032240000902675
+      },
+      {
+        "shape": [
+          256,
+          256
+        ],
+        "accuracy": 1.0,
+        "simulator_seconds": 0.003188379999483004,
+        "network_seconds": 0.011048520001349971
+      },
+      {
+        "shape": [
+          512,
+          512
+        ],
+        "accuracy": 1.0,
+        "simulator_seconds": 0.011615239997627213,
+        "network_seconds": 0.04347171999979764
+      },
+      {
+        "shape": [
+          1024,
+          1024
+        ],
+        "accuracy": 1.0,
+        "simulator_seconds": 0.06123068000015337,
+        "network_seconds": 0.24984779999940657
+      }
+    ],
+    "forest_fire": [
+      {
+        "shape": [
+          64,
+          64
+        ],
+        "accuracy": 1.0,
+        "simulator_seconds": 0.00036208000092301517,
+        "network_seconds": 0.00274953999905847
+      },
+      {
+        "shape": [
+          128,
+          128
+        ],
+        "accuracy": 1.0,
+        "simulator_seconds": 0.001127640000777319,
+        "network_seconds": 0.0036929599998984488
+      },
+      {
+        "shape": [
+          256,
+          256
+        ],
+        "accuracy": 1.0,
+        "simulator_seconds": 0.004321879998315126,
+        "network_seconds": 0.012764719998813234
+      },
+      {
+        "shape": [
+          512,
+          512
+        ],
+        "accuracy": 1.0,
+        "simulator_seconds": 0.017489500000374393,
+        "network_seconds": 0.05054324000084307
+      },
+      {
+        "shape": [
+          1024,
+          1024
+        ],
+        "accuracy": 1.0,
+        "simulator_seconds": 0.07796300000045449,
+        "network_seconds": 0.2514897599990945
+      }
+    ],
+    "rule30": [
+      {
+        "shape": [
+          1,
+          1000
+        ],
+        "accuracy": 1.0,
+        "simulator_seconds": 0.00013126000121701508,
+        "network_seconds": 0.0007509200018830598
+      },
+      {
+        "shape": [
+          1,
+          10000
+        ],
+        "accuracy": 1.0,
+        "simulator_seconds": 0.00038848000112921,
+        "network_seconds": 0.0017304599983617663
+      },
+      {
+        "shape": [
+          1,
+          100000
+        ],
+        "accuracy": 1.0,
+        "simulator_seconds": 0.003575559999444522,
+        "network_seconds": 0.020135499999742023
+      }
+    ]
+  },
+  "life_1024_rollout_wrong_cells": 0
+}

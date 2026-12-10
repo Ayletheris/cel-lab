@@ -1,0 +1,115 @@
+{
+  "automaton": "Crystal",
+  "network": {
+    "train": {
+      "cell_acc": 1.0,
+      "per_state": {
+        "0": 1.0,
+        "1": 1.0
+      },
+      "balanced_acc": 1.0,
+      "grid_exact": 1.0
+    },
+    "val": {
+      "cell_acc": 1.0,
+      "per_state": {
+        "0": 1.0,
+        "1": 1.0
+      },
+      "balanced_acc": 1.0,
+      "grid_exact": 1.0
+    },
+    "test": {
+      "cell_acc": 1.0,
+      "per_state": {
+        "0": 1.0,
+        "1": 1.0
+      },
+      "balanced_acc": 1.0,
+      "grid_exact": 1.0
+    },
+    "big": {
+      "cell_acc": 1.0,
+      "per_state": {
+        "0": 1.0,
+        "1": 1.0
+      },
+      "balanced_acc": 1.0,
+      "grid_exact": 1.0
+    }
+  },
+  "baseline_same": {
+    "train": {
+      "cell_acc": 0.9753376116071428,
+      "per_state": {
+        "0": 1.0,
+        "1": 0.9478676703472088
+      },
+      "balanced_acc": 0.9739338351736044,
+      "grid_exact": 0.45057142857142857
+    },
+    "val": {
+      "cell_acc": 0.9753671875,
+      "per_state": {
+        "0": 1.0,
+        "1": 0.9479205236027282
+      },
+      "balanced_acc": 0.9739602618013641,
+      "grid_exact": 0.428
+    },
+    "test": {
+      "cell_acc": 0.9753326822916667,
+      "per_state": {
+        "0": 1.0,
+        "1": 0.9480658863779352
+      },
+      "balanced_acc": 0.9740329431889676,
+      "grid_exact": 0.47533333333333333
+    }
+  },
+  "baseline_majority": {
+    "train": {
+      "cell_acc": 0.5269271763392858,
+      "per_state": {
+        "0": 1.0,
+        "1": 0.0
+      },
+      "balanced_acc": 0.5,
+      "grid_exact": 0.0
+    },
+    "val": {
+      "cell_acc": 0.5270149739583333,
+      "per_state": {
+        "0": 1.0,
+        "1": 0.0
+      },
+      "balanced_acc": 0.5,
+      "grid_exact": 0.0
+    },
+    "test": {
+      "cell_acc": 0.5250266927083334,
+      "per_state": {
+        "0": 1.0,
+        "1": 0.0
+      },
+      "balanced_acc": 0.5,
+      "grid_exact": 0.0
+    }
+  },
+  "rollout": [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+  ],
+  "all_neighborhoods": {
+    "total": 512,
+    "correct": 512
+  }
+}

@@ -1,0 +1,35 @@
+{
+  "runs": 20,
+  "steps": 50,
+  "statistics": {
+    "state_0": {
+      "simulator_last": 419.35,
+      "network_last": 410.65,
+      "relative_error": 0.020746393227614273
+    },
+    "state_1": {
+      "simulator_last": 0.0,
+      "network_last": 0.0,
+      "relative_error": 0.0
+    },
+    "state_2": {
+      "simulator_last": 0.0,
+      "network_last": 0.0,
+      "relative_error": 0.0
+    },
+    "state_3": {
+      "simulator_last": 0.0,
+      "network_last": 0.0,
+      "relative_error": 0.0
+    },
+    "state_4": {
+      "simulator_last": 604.65,
+      "network_last": 613.35,
+      "relative_error": 0.014388489208633169
+    }
+  },
+  "agent_drift": {
+    "start_mean": 514.8,
+    "network_end_mean": 613.35
+  }
+}

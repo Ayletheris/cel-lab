@@ -1,0 +1,70 @@
+{
+  "runs": 20,
+  "steps": 50,
+  "statistics": {
+    "state_0": {
+      "simulator_last": 792.6,
+      "network_last": 802.75,
+      "relative_error": 0.012805955084531891
+    },
+    "state_1": {
+      "simulator_last": 64.55,
+      "network_last": 75.35,
+      "relative_error": 0.16731216111541436
+    },
+    "state_2": {
+      "simulator_last": 30.45,
+      "network_last": 24.1,
+      "relative_error": 0.20853858784893262
+    },
+    "state_3": {
+      "simulator_last": 48.2,
+      "network_last": 45.55,
+      "relative_error": 0.05497925311203331
+    },
+    "state_4": {
+      "simulator_last": 22.55,
+      "network_last": 22.4,
+      "relative_error": 0.006651884700665283
+    },
+    "state_5": {
+      "simulator_last": 34.35,
+      "network_last": 37.5,
+      "relative_error": 0.0917030567685589
+    },
+    "state_6": {
+      "simulator_last": 7.3,
+      "network_last": 3.95,
+      "relative_error": 0.45890410958904104
+    },
+    "state_7": {
+      "simulator_last": 11.6,
+      "network_last": 5.95,
+      "relative_error": 0.4870689655172413
+    },
+    "state_8": {
+      "simulator_last": 5.2,
+      "network_last": 2.5,
+      "relative_error": 0.5192307692307693
+    },
+    "state_9": {
+      "simulator_last": 7.2,
+      "network_last": 3.95,
+      "relative_error": 0.4513888888888889
+    },
+    "rabbits": {
+      "simulator_last": 135.55,
+      "network_last": 129.55,
+      "relative_error": 0.044264109184802655
+    },
+    "foxes": {
+      "simulator_last": 31.3,
+      "network_last": 16.35,
+      "relative_error": 0.4776357827476038
+    }
+  },
+  "agent_drift": {
+    "start_mean": 301.65,
+    "network_end_mean": 221.25
+  }
+}

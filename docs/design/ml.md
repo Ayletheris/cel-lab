@@ -116,3 +116,13 @@ Reteaua nu are straturi care depind de marimea grilei, deci o antrenam pe grile 
 ### Rularea mare pe Kaggle (GPU)
 
 Codul merge si pe placa video: `train` si `scripts/run_l11.py` au optiunea `--device` (`auto`, `cpu` sau `cuda`; `auto` alege `cuda` daca exista). Pe CPU rezultatele raman exact ca inainte. Notebook-ul [notebooks/kaggle_train.ipynb](../../notebooks/kaggle_train.ipynb) cloneaza repo-ul, ruleaza `run_l11.py --device cuda`, statisticile si grilele mari, apoi pune `results/` si `models/` intr-o arhiva. Pasii pe kaggle.com: cont verificat cu telefonul, New Notebook, File -> Import Notebook, in Settings Accelerator = GPU si Internet = On, apoi Save Version -> Save & Run All.
+
+### Tabelul final, pe categorii (rularea completa)
+
+Rularea completa (`python scripts/run_l11.py`: 500 de simulari x 20 de pasi, grila 32 x 32, pana la 50 de epoci) pe toate cele 18 automate este in [results/tabel.md](../../results/tabel.md). Pe scurt:
+
+- **A. locale, deterministe** (life, brians_brain, forest_fire, cyclic, crystal, voter, rule30, sandpile): 100% pe TEST, pe grila mare si dupa 10 pasi rulati doar de retea. La Life, Crystal si Voter toate cele 512 vecinatati 3 x 3 sunt corecte. Diffusion (numeric): MAE 0.012 pe TEST, fata de 1.87 la baseline.
+- **B. locale, cu probabilitate** (forest_fire_random, epidemic_random, traffic_random): scorul pe celule nu poate fi 100%, dar reteaua invata probabilitatile: Forest Fire da P(0->1) = 0.0501 si P(1->2) = 0.0103 (in JSON: 0.05 si 0.01), iar la Epidemic Random diferenta maxima fata de simulator e 0.0005. Statisticile dupa 50 de pasi sunt la 1-3% de simulator. La traffic_random erorile pe vitezele rare (cateva masini) sunt mari, dar numarul de celule goale (adica de masini) e la 3%.
+- **C. cu memorie** (epidemic): 100%, pentru ca turele sunt stari.
+- **D. agenti care se misca putin** (langton, traffic, falling_sand): 99.99-100%, si dupa 10 pasi.
+- **E. nelocale** (schelling, ecosystem): Schelling iese bine pe statistici (segregarea la 1% de simulator). Ecosistemul nu: iepurii ies la 4%, dar vulpile la 48%. E limita retelei care vede doar vecinii si o medie.

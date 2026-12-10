@@ -1,0 +1,25 @@
+{
+  "runs": 20,
+  "steps": 50,
+  "statistics": {
+    "state_0": {
+      "simulator_last": 756.05,
+      "network_last": 761.25,
+      "relative_error": 0.006877851993915807
+    },
+    "state_1": {
+      "simulator_last": 228.9,
+      "network_last": 224.85,
+      "relative_error": 0.01769331585845352
+    },
+    "state_2": {
+      "simulator_last": 39.05,
+      "network_last": 37.9,
+      "relative_error": 0.029449423815620965
+    }
+  },
+  "agent_drift": {
+    "start_mean": 220.4,
+    "network_end_mean": 262.75
+  }
+}

@@ -1,0 +1,115 @@
+{
+  "automaton": "Voter",
+  "network": {
+    "train": {
+      "cell_acc": 1.0,
+      "per_state": {
+        "1": 1.0,
+        "2": 1.0
+      },
+      "balanced_acc": 1.0,
+      "grid_exact": 1.0
+    },
+    "val": {
+      "cell_acc": 1.0,
+      "per_state": {
+        "1": 1.0,
+        "2": 1.0
+      },
+      "balanced_acc": 1.0,
+      "grid_exact": 1.0
+    },
+    "test": {
+      "cell_acc": 1.0,
+      "per_state": {
+        "1": 1.0,
+        "2": 1.0
+      },
+      "balanced_acc": 1.0,
+      "grid_exact": 1.0
+    },
+    "big": {
+      "cell_acc": 1.0,
+      "per_state": {
+        "1": 1.0,
+        "2": 1.0
+      },
+      "balanced_acc": 1.0,
+      "grid_exact": 1.0
+    }
+  },
+  "baseline_same": {
+    "train": {
+      "cell_acc": 0.9785309709821428,
+      "per_state": {
+        "1": 0.9819959812644787,
+        "2": 0.9645833932163156
+      },
+      "balanced_acc": 0.9732896872403971,
+      "grid_exact": 0.5668571428571428
+    },
+    "val": {
+      "cell_acc": 0.977931640625,
+      "per_state": {
+        "1": 0.9813591962108607,
+        "2": 0.9611213832392185
+      },
+      "balanced_acc": 0.9712402897250396,
+      "grid_exact": 0.5786666666666667
+    },
+    "test": {
+      "cell_acc": 0.9770143229166667,
+      "per_state": {
+        "1": 0.9807254600177568,
+        "2": 0.9630746650399908
+      },
+      "balanced_acc": 0.9719000625288738,
+      "grid_exact": 0.5293333333333333
+    }
+  },
+  "baseline_majority": {
+    "train": {
+      "cell_acc": 0.8010054408482142,
+      "per_state": {
+        "1": 1.0,
+        "2": 0.0
+      },
+      "balanced_acc": 0.5,
+      "grid_exact": 0.42342857142857143
+    },
+    "val": {
+      "cell_acc": 0.8306360677083333,
+      "per_state": {
+        "1": 1.0,
+        "2": 0.0
+      },
+      "balanced_acc": 0.5,
+      "grid_exact": 0.434
+    },
+    "test": {
+      "cell_acc": 0.7897467447916666,
+      "per_state": {
+        "1": 1.0,
+        "2": 0.0
+      },
+      "balanced_acc": 0.5,
+      "grid_exact": 0.3506666666666667
+    }
+  },
+  "rollout": [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+  ],
+  "all_neighborhoods": {
+    "total": 512,
+    "correct": 512
+  }
+}

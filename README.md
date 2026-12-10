@@ -94,6 +94,29 @@ suficientă această comandă după instalare.
 | 1:30–3:00 | Rețea | Arată [schema straturilor](docs/design/ml.md#rețeaua) și [imaginea Life](results/life_example.png) cu panourile „acum”, „rețea”, „simulator” și „greșeli”. Explică verificarea Life pe toate cele 512 vecinătăți, cu 512/512 corecte în rularea completă. |
 | 3:00–5:00 | Evaluare | Compară baseline-ul cu rețeaua pe TEST în [tabel](results/tabel.md). Arată că Forest Fire Random estimează circa 5% și 1%. Încheie cu Rule 30 central. Scorurile din cerința de demo sunt 67% pe train și 49% pe test. [Rularea salvată](results/rule30_center.json) pentru 16 biți are 76,8% și 49,8%. În ambele cazuri, diferența indică supraînvățare. |
 
+### Toate automatele din lista profei
+
+Pe langa cele sase de mai sus, reteaua merge acum pe 18 automate, pe categorii:
+
+| Categorie | Automate | Cum le facem |
+| --- | --- | --- |
+| A. locale, deterministe | life, brians_brain, forest_fire, cyclic, crystal, voter, rule30, diffusion, sandpile | fisiere JSON |
+| B. locale, cu probabilitate | forest_fire_random, epidemic_random, traffic_random | reteaua invata probabilitatile |
+| C. cu memorie | epidemic | fiecare tura de boala e o stare (I1, I2, I3) |
+| D. agenti care se misca putin | langton, traffic, falling_sand | reguli `"type": "agent"`, agentul si directia/viteza lui sunt stari |
+| E. nelocale | schelling, ecosystem | reteaua vede si media pe grila; evaluare pe statistici |
+
+Demo cu cate un automat din fiecare categorie (cateva minute pe CPU):
+
+```
+python scripts/run_l11.py --quick --demo --output-root .venv/l3-demo
+```
+
+Alte comenzi: `python -m cellab.ml.statistics models/schelling.pt data/datasets/schelling.npz`
+(simulator fata de retea pe statistici), `python -m cellab.ml.big_grids` (grile pana la 1024 x 1024),
+`python scripts/show_ecosystem.py` (iepuri si vulpi in timp). Rularea mare pe GPU se face pe Kaggle,
+cu [notebooks/kaggle_train.ipynb](notebooks/kaggle_train.ipynb).
+
 [Documentația ML](docs/design/ml.md) explică datele, antrenarea și rezultatele.
 Conversațiile cu AI folosite la livrabil se păstrează în [docs/ai-logs](docs/ai-logs/).
 
