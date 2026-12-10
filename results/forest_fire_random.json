@@ -105,5 +105,9 @@
       "balanced_acc": 0.3333333333333333,
       "grid_exact": 0.0
     }
+  },
+  "learned_probabilities": {
+    "empty_to_tree": 0.04928957298398018,
+    "tree_to_fire": 0.010955482721328735
   }
 }

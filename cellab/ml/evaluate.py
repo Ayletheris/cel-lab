@@ -90,8 +90,12 @@ def evaluate(model_path, dataset_path, out=None):
 
     big_predicted = predict(model, data["big_x"], meta)
     result["network"]["big"] = metrics(big_predicted, data["big_y"], meta)
-    if not meta["stochastic"]:
-        x_test, _ = part(data, "test")
+    x_test, _ = part(data, "test")
+    if meta["stochastic"]:
+        from cellab.ml.probability import learned_probabilities
+
+        result["learned_probabilities"] = learned_probabilities(model, x_test, meta)
+    else:
         result["rollout"] = rollout_accuracy(model, meta, x_test)
         is_2d = meta["grid_size"][0] > 1
         has_3x3_neighborhood = meta["kind"] == "discrete" and meta["radius"] == 1

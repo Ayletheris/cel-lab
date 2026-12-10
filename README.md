@@ -44,6 +44,20 @@ Daca vrei sa rulezi doar testele pt citire, stare si salvare:
 .venv\Scripts\python -m pytest tests/io/ -q
 ```
 
+## Livrabilul 3: date, retea si rezultate
+
+Din folderul proiectului, instalezi dependintele ML si rulezi intregul experiment:
+
+```
+.venv\Scripts\python -m pip install -e ".[ml]"
+.venv\Scripts\python scripts/run_l11.py
+```
+
+Pentru o verificare rapida: `.venv\Scripts\python scripts/run_l11.py --quick`.
+Poti alege doar unele automate cu `--only life rule30`. Scriptul genereaza din nou
+datele, modelele, imaginile si `results/tabel.md`. Scorul raportat este cel de pe TEST;
+Diffusion foloseste MAE, iar celelalte automate folosesc balanced_acc.
+
 ## Demo pentru laborator (Livrabil 2)
 
 ```
