@@ -6,7 +6,7 @@ requires-python = ">=3.10"
 dependencies = ["numpy", "scipy"]
 
 [project.optional-dependencies]
-ml = ["torch"]
+ml = ["torch", "matplotlib"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
