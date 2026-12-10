@@ -112,3 +112,7 @@ Limita reala: reteaua alege fiecare celula separat, deci nu stie ca numarul de a
 ### Grile mari (antrenat pe 24 x 24, rulat pe 1024 x 1024)
 
 Reteaua nu are straturi care depind de marimea grilei, deci o antrenam pe grile mici si o folosim pe orice marime. `python -m cellab.ml.big_grids` ia 5 grile random pentru fiecare marime (64, 128, 256, 512, 1024; la Rule 30 lungimi de 1.000, 10.000 si 100.000) si compara un pas facut de retea cu unul facut de simulator. Life, Forest Fire si Rule 30 raman la 100% pe toate marimile, iar Brian's Brain la peste 99,99%. O grila Life de 1024 x 1024 rulata 50 de pasi doar de retea iese identica cu cea din simulator (0 celule gresite). Pe CPU reteaua e de 2-3 ori mai lenta decat simulatorul (0,23 s fata de 0,10 s pe pas la 1024 x 1024), pentru ca simulatorul numara doar vecinii, iar reteaua face 32 de canale pe celula. Rezultatele: `results/big_grids.json` si `results/big_grids_*.png`.
+
+### Rularea mare pe Kaggle (GPU)
+
+Codul merge si pe placa video: `train` si `scripts/run_l11.py` au optiunea `--device` (`auto`, `cpu` sau `cuda`; `auto` alege `cuda` daca exista). Pe CPU rezultatele raman exact ca inainte. Notebook-ul [notebooks/kaggle_train.ipynb](../../notebooks/kaggle_train.ipynb) cloneaza repo-ul, ruleaza `run_l11.py --device cuda`, statisticile si grilele mari, apoi pune `results/` si `models/` intr-o arhiva. Pasii pe kaggle.com: cont verificat cu telefonul, New Notebook, File -> Import Notebook, in Settings Accelerator = GPU si Internet = On, apoi Save Version -> Save & Run All.

@@ -198,6 +198,8 @@ def train_command(argv) -> int:
     parser.add_argument("--patience", type=int, default=5)
     parser.add_argument("--seed", type=int, default=0)
     parser.add_argument("--out", help="implicit models/<nume set>.pt")
+    parser.add_argument("--device", choices=["auto", "cpu", "cuda"], default="auto",
+                        help="auto = placa video (cuda) daca exista, altfel cpu")
     args = parser.parse_args(argv)
 
     try:
@@ -217,6 +219,7 @@ def train_command(argv) -> int:
         patience=args.patience,
         seed=args.seed,
         out=out,
+        device=args.device,
     )
     print("gata dupa", len(history), "epoci, model salvat in", out)
     return 0

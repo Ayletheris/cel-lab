@@ -12,6 +12,15 @@ from cellab.ml.encode import encode, state_indexes, target
 from cellab.ml.model import CellNet
 
 
+def pick_device(name="auto"):
+    """pe ce antrenam: "cuda" (placa video, ex. pe kaggle), "cpu", sau "auto" = cuda daca exista"""
+    if name != "auto":
+        return name
+    if torch.cuda.is_available():
+        return "cuda"
+    return "cpu"
+
+
 def class_weights(y, meta):
     """Calculează ponderi mai mari pentru stările rare din antrenare."""
     indexes = state_indexes(y, meta["states"])
@@ -44,6 +53,7 @@ def train_one_epoch(model, loss_fn, optimizer, x, y, batch_size, generator):
     """Antrenează modelul pe toate loturile și întoarce pierderea medie."""
     model.train()
     order = torch.randperm(len(x), generator=generator)
+    order = order.to(x.device)
     total = 0.0
     for start in range(0, len(x), batch_size):
         batch = order[start:start + batch_size]
@@ -62,7 +72,7 @@ def validation_loss(model, loss_fn, x, y):
 def train(
     dataset_path, epochs=30, batch_size=64, lr=0.001, patience=5, seed=0,
     out="models/model.pt", log=print, *, meta_override=None, train_size=None,
-    optimizer_steps=None,
+    optimizer_steps=None, device="auto",
 ):
     """Selectează modelul pe validare sau păstrează ultimul pas din bugetul fix."""
     if epochs < 1 or batch_size < 1 or patience < 1:
@@ -83,13 +93,14 @@ def train(
     if optimizer_steps is not None and optimizer_steps < 1:
         raise ValueError("optimizer_steps trebuie să fie cel puțin 1")
 
-    model = CellNet(meta)
-    loss_fn = make_loss(meta, y_train)
+    device = pick_device(device)
+    model = CellNet(meta).to(device)
+    loss_fn = make_loss(meta, y_train).to(device)     # muta si ponderile pe acelasi device
     optimizer = torch.optim.Adam(model.parameters(), lr=lr)
-    train_inputs = encode(x_train, meta)
-    train_targets = target(y_train, meta)
-    val_inputs = encode(x_val, meta)
-    val_targets = target(y_val, meta)
+    train_inputs = encode(x_train, meta).to(device)
+    train_targets = target(y_train, meta).to(device)
+    val_inputs = encode(x_val, meta).to(device)
+    val_targets = target(y_val, meta).to(device)
     generator = torch.Generator().manual_seed(seed)
 
     out = Path(out)
@@ -108,6 +119,7 @@ def train(
         total_loss = 0.0
         for _ in range(optimizer_steps):
             batch = torch.randint(len(train_inputs), (batch_size,), generator=generator)
+            batch = batch.to(device)
             total_loss += update_batch(
                 model, loss_fn, optimizer, train_inputs[batch], train_targets[batch],
             )
@@ -121,7 +133,8 @@ def train(
 
     info = {"meta": meta, "history": history, "settings": settings}
     out.with_suffix(".json").write_text(json.dumps(info), encoding="utf-8")
-    model.load_state_dict(torch.load(out, weights_only=True))
+    model.load_state_dict(torch.load(out, map_location=device, weights_only=True))
+    model.to("cpu")          # predictia si evaluarea se fac pe cpu
     return model, meta, history
 
 

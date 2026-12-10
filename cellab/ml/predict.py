@@ -21,11 +21,18 @@ def load_model(path):
     return model, meta
 
 
+def model_device(model):
+    """pe ce device sunt ponderile modelului (cpu sau cuda)"""
+    first_parameter = next(model.parameters())
+    return first_parameter.device
+
+
 def predict(model, grids, meta):
     """Prezice pasul următor pentru grilele de forma (N, H, W)."""
     model.eval()
     with torch.no_grad():
-        output = model(encode(grids, meta))
+        inputs = encode(grids, meta).to(model_device(model))
+        output = model(inputs)
     return decode(output, meta)
 
 
@@ -33,9 +40,10 @@ def predict_proba(model, grids, meta):
     """Întoarce softmax-ul pe canale, cu forma (N, K, H, W)."""
     model.eval()
     with torch.no_grad():
-        output = model(encode(grids, meta))
+        inputs = encode(grids, meta).to(model_device(model))
+        output = model(inputs)
         probabilities = torch.softmax(output, dim=1)
-    return probabilities.numpy()
+    return probabilities.cpu().numpy()
 
 
 def rollout(model, grid, steps, meta):

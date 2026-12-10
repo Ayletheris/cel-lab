@@ -26,7 +26,7 @@ def quiet(text):
     pass
 
 
-def run_one(name, settings, output_root=Path(".")):
+def run_one(name, settings, output_root=Path("."), device="auto"):
     """Generează datele, antrenează, evaluează și desenează un automat."""
     output_root = Path(output_root)
     data_path = output_root / "data" / "datasets" / f"{name}.npz"
@@ -40,7 +40,7 @@ def run_one(name, settings, output_root=Path(".")):
         settings["size"], settings["big_size"], 0,
     )
     save_dataset(data, data_path)
-    train(data_path, epochs=settings["epochs"], seed=0, out=model_path, log=quiet)
+    train(data_path, epochs=settings["epochs"], seed=0, out=model_path, log=quiet, device=device)
     report = evaluate(model_path, data_path, out=result_path)
     make_plots(model_path, data_path, result_path=result_path, out_dir=results_dir)
     return report
@@ -102,12 +102,14 @@ def main(argv=None):
     parser.add_argument("--quick", action="store_true", help="varianta mica, pentru laborator")
     parser.add_argument("--only", nargs="+", choices=AUTOMATA, default=AUTOMATA)
     parser.add_argument("--output-root", default=".", help="directorul pentru date, modele si rezultate")
+    parser.add_argument("--device", choices=["auto", "cpu", "cuda"], default="auto",
+                        help="auto = placa video (cuda) daca exista, altfel cpu")
     args = parser.parse_args(argv)
     torch.set_num_threads(min(4, torch.get_num_threads()))
     settings = QUICK if args.quick else FULL
     rows = []
     for name in args.only:
-        rows.append((name, run_one(name, settings, args.output_root)))
+        rows.append((name, run_one(name, settings, args.output_root, args.device)))
         print("gata:", name)
     table_path = write_table(rows, Path(args.output_root) / "results" / "tabel.md")
     print("salvat in", table_path)
