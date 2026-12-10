@@ -69,6 +69,17 @@ mai jos. Fără `--quick` rulează experimentul complet.
 Poți selecta automate cu `--only life rule30`. Rezultatele pe test folosesc
 balanced accuracy, iar Diffusion folosește MAE.
 
+### Verificarea Livrabilului 3
+
+Rulează comanda din rădăcina proiectului, cu mediul virtual activ și dependențele ML instalate.
+
+```sh
+python -m pytest -q tests/ml/test_l3_end_to_end.py
+```
+
+Testele rulează comenzile `dataset`, `train` și `evaluate` în directoare
+temporare și verifică scorurile pe TEST, probabilitățile și istoricul antrenării.
+
 ### Demo la laborator — 5 minute
 
 Porniți `python scripts/run_l11.py --quick --output-root .venv/l3-demo` în timp ce
