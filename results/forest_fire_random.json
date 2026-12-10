@@ -1,18 +1,109 @@
 {
-  "automaton": "automata/examples/forest_fire_random.json",
-  "dataset": "data/datasets/forest_fire_random.npz",
-  "model": "models/forest_fire_random.pt",
-  "split": "test",
-  "test_grids": 300,
-  "empty_to_tree": 0.04932870715856552,
-  "tree_to_fire": 0.01103710662573576,
-  "expected": {
-    "empty_to_tree": 0.05,
-    "tree_to_fire": 0.01
+  "automaton": "Forest Fire Random",
+  "network": {
+    "train": {
+      "cell_acc": 0.9593712797619047,
+      "per_state": {
+        "0": 1.0,
+        "1": 0.7757409191363971,
+        "2": 0.9530598348795642
+      },
+      "balanced_acc": 0.9096002513386537,
+      "grid_exact": 0.0
+    },
+    "val": {
+      "cell_acc": 0.9589814814814814,
+      "per_state": {
+        "0": 1.0,
+        "1": 0.7785571142284569,
+        "2": 0.9517802644964395
+      },
+      "balanced_acc": 0.9101124595749654,
+      "grid_exact": 0.0
+    },
+    "test": {
+      "cell_acc": 0.9590972222222223,
+      "per_state": {
+        "0": 1.0,
+        "1": 0.7717329402700077,
+        "2": 0.9517018444571211
+      },
+      "balanced_acc": 0.907811594909043,
+      "grid_exact": 0.0
+    },
+    "big": {
+      "cell_acc": 0.958968505859375,
+      "per_state": {
+        "0": 1.0,
+        "1": 0.7840193349934085,
+        "2": 0.9440712686389405
+      },
+      "balanced_acc": 0.9093635345441163,
+      "grid_exact": 0.0
+    }
   },
-  "absolute_error": {
-    "empty_to_tree": 0.0006712928414344815,
-    "tree_to_fire": 0.0010371066257357595
+  "baseline_same": {
+    "train": {
+      "cell_acc": 0.8870994543650793,
+      "per_state": {
+        "0": 0.9440804954139306,
+        "1": 0.7757409191363971,
+        "2": 0.0
+      },
+      "balanced_acc": 0.5732738048501093,
+      "grid_exact": 0.0
+    },
+    "val": {
+      "cell_acc": 0.8875115740740741,
+      "per_state": {
+        "0": 0.943978327382126,
+        "1": 0.7785571142284569,
+        "2": 0.0
+      },
+      "balanced_acc": 0.5741784805368609,
+      "grid_exact": 0.0
+    },
+    "test": {
+      "cell_acc": 0.8845659722222222,
+      "per_state": {
+        "0": 0.9428135667078219,
+        "1": 0.7717329402700077,
+        "2": 0.0
+      },
+      "balanced_acc": 0.5715155023259432,
+      "grid_exact": 0.0
+    }
   },
-  "tolerance": 0.01
+  "baseline_majority": {
+    "train": {
+      "cell_acc": 0.7957911706349207,
+      "per_state": {
+        "0": 1.0,
+        "1": 0.0,
+        "2": 0.0
+      },
+      "balanced_acc": 0.3333333333333333,
+      "grid_exact": 0.0
+    },
+    "val": {
+      "cell_acc": 0.7925173611111112,
+      "per_state": {
+        "0": 1.0,
+        "1": 0.0,
+        "2": 0.0
+      },
+      "balanced_acc": 0.3333333333333333,
+      "grid_exact": 0.0
+    },
+    "test": {
+      "cell_acc": 0.7968171296296296,
+      "per_state": {
+        "0": 1.0,
+        "1": 0.0,
+        "2": 0.0
+      },
+      "balanced_acc": 0.3333333333333333,
+      "grid_exact": 0.0
+    }
+  }
 }

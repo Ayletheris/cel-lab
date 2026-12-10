@@ -29,6 +29,7 @@ comenzi:
   validate     verifica fisierul json si arata problemele
   dataset      genereaza perechi de grile pentru antrenarea retelei
   train        antreneaza reteaua pe un set de date .npz
+  evaluate     evalueaza reteaua si variantele de baza pe train, val si TEST
   labels       genereaza etichete stabil sau ciclu pentru grile aleatoare
   state-after  Q1: arata starea dupa N generatii (N = --generations)
   count        Q4: cate celule din fiecare tip sunt dupa N generatii
@@ -221,6 +222,50 @@ def train_command(argv) -> int:
     return 0
 
 
+def evaluate_command(argv) -> int:
+    """Evaluează un model și afișează scorul de test alături de celelalte seturi."""
+    parser = argparse.ArgumentParser(
+        prog="python -m cellab.cli evaluate",
+        description="evalueaza modelul si variantele de baza; TEST este scorul raportat",
+    )
+    parser.add_argument("model", help="fisierul .pt salvat cu comanda train")
+    parser.add_argument("dataset", help="fisierul .npz folosit la antrenare")
+    parser.add_argument("--out", help="implicit results/<nume set>.json")
+    args = parser.parse_args(argv)
+
+    from cellab.ml.evaluate import evaluate
+
+    try:
+        result = evaluate(args.model, args.dataset, out=args.out)
+    except ModuleNotFoundError as error:
+        if error.name != "torch":
+            raise
+        print("instaleaza torch: pip install torch --index-url https://download.pytorch.org/whl/cpu")
+        return 2
+    metric = "mae" if not result["baseline_majority"] else "balanced_acc"
+    print(metric + " (TEST este scorul raportat)")
+    print(f'{"":<17}{"train":>9}{"val":>9}{"TEST":>9}{"grila mare":>13}')
+    for key, label in [
+        ("network", "retea"),
+        ("baseline_same", "ramane la fel"),
+        ("baseline_majority", "starea frecventa"),
+    ]:
+        scores = result[key]
+        if not scores:
+            continue
+        values = []
+        for name in ["train", "val", "test", "big"]:
+            if name in scores and (key == "network" or name == "test"):
+                score = f'{scores[name][metric]:.4f}'
+            else:
+                score = "-"
+            values.append(f"{score:>9}" if name != "big" else f"{score:>13}")
+        print(f"{label:<17}{''.join(values)}")
+    out = args.out or f"results/{Path(args.dataset).stem}.json"
+    print("salvat in", out)
+    return 0
+
+
 def print_summary(data):
     """Primește un set și afișează perechile din fiecare subset și celulele fiecărei stări."""
     for name in ["train", "val", "test"]:
@@ -355,6 +400,7 @@ COMMANDS = {
     "validate": validate_command,
     "dataset": dataset_command,
     "train": train_command,
+    "evaluate": evaluate_command,
     "labels": labels_command,
     "state-after": state_after_command,
     "count": count_command,

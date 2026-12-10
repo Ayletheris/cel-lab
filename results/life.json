@@ -1,0 +1,99 @@
+{
+  "automaton": "Game of Life",
+  "network": {
+    "train": {
+      "cell_acc": 1.0,
+      "per_state": {
+        "0": 1.0,
+        "1": 1.0
+      },
+      "balanced_acc": 1.0,
+      "grid_exact": 1.0
+    },
+    "val": {
+      "cell_acc": 1.0,
+      "per_state": {
+        "0": 1.0,
+        "1": 1.0
+      },
+      "balanced_acc": 1.0,
+      "grid_exact": 1.0
+    },
+    "test": {
+      "cell_acc": 1.0,
+      "per_state": {
+        "0": 1.0,
+        "1": 1.0
+      },
+      "balanced_acc": 1.0,
+      "grid_exact": 1.0
+    },
+    "big": {
+      "cell_acc": 1.0,
+      "per_state": {
+        "0": 1.0,
+        "1": 1.0
+      },
+      "balanced_acc": 1.0,
+      "grid_exact": 1.0
+    }
+  },
+  "baseline_same": {
+    "train": {
+      "cell_acc": 0.8202340387374462,
+      "per_state": {
+        "0": 0.8771023422753752,
+        "1": 0.5763477688127778
+      },
+      "balanced_acc": 0.7267250555440765,
+      "grid_exact": 0.005738880918220947
+    },
+    "val": {
+      "cell_acc": 0.8072222222222222,
+      "per_state": {
+        "0": 0.8660572423549897,
+        "1": 0.5752895752895753
+      },
+      "balanced_acc": 0.7206734088222825,
+      "grid_exact": 0.0
+    },
+    "test": {
+      "cell_acc": 0.808605324074074,
+      "per_state": {
+        "0": 0.8687618606133476,
+        "1": 0.5695204099257297
+      },
+      "balanced_acc": 0.7191411352695387,
+      "grid_exact": 0.0
+    }
+  },
+  "baseline_majority": {
+    "train": {
+      "cell_acc": 0.8109145843296668,
+      "per_state": {
+        "0": 1.0,
+        "1": 0.0
+      },
+      "balanced_acc": 0.5,
+      "grid_exact": 0.0007173601147776184
+    },
+    "val": {
+      "cell_acc": 0.79765625,
+      "per_state": {
+        "0": 1.0,
+        "1": 0.0
+      },
+      "balanced_acc": 0.5,
+      "grid_exact": 0.0
+    },
+    "test": {
+      "cell_acc": 0.7989699074074074,
+      "per_state": {
+        "0": 1.0,
+        "1": 0.0
+      },
+      "balanced_acc": 0.5,
+      "grid_exact": 0.0
+    }
+  }
+}
