@@ -72,10 +72,62 @@ def langton(grid, params, boundary, rng):
     return make_state(new_colors, new_ants)
 
 
+# ---------- traffic (nagel-schreckenberg, un drum circular) ----------
+# starea 0 = drum gol, starea v + 1 = masina cu viteza v
+EMPTY_ROAD = 0
+
+
+def car_speed(state):
+    """viteza masinii din stare (starea 1 = viteza 0)"""
+    return state - 1
+
+
+def car_state(speed):
+    """starea pentru o masina cu viteza data"""
+    return speed + 1
+
+
+def free_cells_ahead(row, position, max_look):
+    """cate celule goale sunt in fata masinii (cel mult max_look); drumul e circular"""
+    length = len(row)
+    free = 0
+    while free < max_look:
+        next_position = (position + free + 1) % length
+        if row[next_position] != EMPTY_ROAD:
+            break
+        free = free + 1
+    return free
+
+
+def traffic(grid, params, boundary, rng):
+    """un pas pentru toate masinile, toate deodata (fata de drumul vechi)"""
+    if boundary != "toroidal":
+        raise ValueError("traffic cere boundary wrap: drumul e circular")
+    max_speed = params.get("vmax", 5)
+    brake_chance = params.get("p", 0.0)
+    row = grid[0]
+    length = len(row)
+    new_row = np.zeros(length, dtype=int)
+    for position in range(length):
+        if row[position] == EMPTY_ROAD:
+            continue
+        speed = car_speed(row[position])
+        speed = min(speed + 1, max_speed)                                 # 1. accelereaza
+        speed = min(speed, free_cells_ahead(row, position, max_speed))   # 2. nu loveste masina din fata
+        if brake_chance > 0 and rng.random() < brake_chance:              # 3. franare aleatoare
+            speed = max(speed - 1, 0)
+        new_position = (position + speed) % length                       # 4. se misca
+        new_row[new_position] = car_state(speed)
+    new_grid = np.zeros(grid.shape, dtype=int)
+    new_grid[0] = new_row
+    return new_grid
+
+
 # numele modelului -> functia care face un pas
 MODELS = {
     "identity": identity,
     "langton": langton,
+    "traffic": traffic,
 }
 
 # modelele care folosesc numere aleatoare (rng)
