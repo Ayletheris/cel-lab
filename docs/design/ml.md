@@ -94,3 +94,17 @@ Fata de reteaua de la Livrabilul 3, `CellNet` are acum trei optiuni, luate din m
 - **vedere pe toata grila** (Schelling, ecosistem): dupa straturile locale calculam media pe toata grila si o lipim la fiecare celula. Asa reteaua "stie" de exemplu cate locuri libere sunt in total.
 
 Pentru automatele aleatoare, `sample_step` alege starea fiecarei celule la intamplare, dupa probabilitatile date de retea, in loc sa ia starea cea mai probabila.
+
+### Evaluare pe statistici (automatele aleatoare si nelocale)
+
+La Schelling sau la ecosistem nicio retea nu poate ghici exact unde se muta un agent. Rulam simulatorul si reteaua singure, cate 50 de pasi, din aceleasi 20 de grile de start din setul de test (reteaua alege fiecare celula dupa probabilitatile ei, cu `sample_step`) si comparam numerele de la final. Rularea de proba (200 de simulari x 10 pasi, grila 24 x 24, 30 de epoci) a dat:
+
+| automat | statistica | simulator | retea | eroare relativa |
+| --- | --- | ---: | ---: | ---: |
+| Schelling | segregare | 0.808 | 0.850 | 4% |
+| Forest Fire Random | copaci | 118.6 | 121.6 | 3% |
+| Forest Fire Random | foc | 19.9 | 21.6 | 9% |
+| Ecosistem | iepuri | 78.9 | 48.3 | 39% |
+| Ecosistem | vulpi | 13.6 | 37.1 | 172% |
+
+Limita reala: reteaua alege fiecare celula separat, deci nu stie ca numarul de agenti trebuie sa ramana acelasi. La Schelling numarul mediu de agenti a alunecat de la 513.5 la 492.5 in 50 de pasi, iar o rulare din 20 a pierdut toti agentii (de aici banda care coboara la 0 in grafic). La ecosistem reteaua nu reproduce dinamica: un animal se misca, mananca si face un pui oriunde in grila, intr-o ordine aleatoare, iar reteaua vede doar vecinii si o medie pe grila. Rezultatele sunt in `results/<nume>_stats.json` si `results/<nume>_stats.png`; comanda este `python -m cellab.ml.statistics models/schelling.pt data/datasets/schelling.npz`.

@@ -14,6 +14,7 @@ AUTOMATA = [
     "life", "brians_brain", "forest_fire", "forest_fire_random", "rule30", "diffusion",
     "cyclic", "crystal", "voter", "sandpile", "epidemic", "epidemic_random",
     "langton", "traffic", "traffic_random", "falling_sand",
+    "schelling", "ecosystem",
 ]
 FULL = {"simulations": 500, "steps": 20, "size": 32, "big_size": 64, "epochs": 50}
 QUICK = {"simulations": 60, "steps": 8, "size": 16, "big_size": 32, "epochs": 8}
