@@ -1,0 +1,14 @@
+{
+  "name": "Cyclic",
+  "version": 1,
+  "grid": {"width": 40, "height": 40, "boundary": "wrap"},
+  "states": [0, 1, 2, 3],
+  "neighborhood": {"type": "moore", "radius": 1},
+  "rules": [
+    {"type": "count", "from": 0, "count": 1, "in": [2, 3, 4, 5, 6, 7, 8], "to": 1},
+    {"type": "count", "from": 1, "count": 2, "in": [2, 3, 4, 5, 6, 7, 8], "to": 2},
+    {"type": "count", "from": 2, "count": 3, "in": [2, 3, 4, 5, 6, 7, 8], "to": 3},
+    {"type": "count", "from": 3, "count": 0, "in": [2, 3, 4, 5, 6, 7, 8], "to": 0}
+  ],
+  "init": {"type": "random", "percentages": {"0": 25, "1": 25, "2": 25, "3": 25}, "seed": 1}
+}

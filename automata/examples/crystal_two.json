@@ -1,0 +1,13 @@
+{
+  "name": "Crystal (exact doi vecini)",
+  "version": 1,
+  "grid": {"width": 41, "height": 41, "boundary": "fixed"},
+  "states": [0, 1],
+  "neighborhood": {"type": "moore", "radius": 1},
+  "rules": [
+    {"type": "count", "from": 0, "count": 1, "in": [2], "to": 1},
+    {"type": "count", "from": 1, "to": 1}
+  ],
+  "init": {"type": "pattern", "pattern": [[1, 1]], "position": {"x": 19, "y": 20}},
+  "ml": {"density": [0.01, 0.05]}
+}

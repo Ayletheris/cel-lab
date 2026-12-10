@@ -1,0 +1,13 @@
+{
+  "name": "Crystal (cel putin un vecin)",
+  "version": 1,
+  "grid": {"width": 41, "height": 41, "boundary": "fixed"},
+  "states": [0, 1],
+  "neighborhood": {"type": "moore", "radius": 1},
+  "rules": [
+    {"type": "count", "from": 0, "count": 1, "in": [1, 2, 3, 4, 5, 6, 7, 8], "to": 1},
+    {"type": "count", "from": 1, "to": 1}
+  ],
+  "init": {"type": "center", "state": 1},
+  "ml": {"density": [0.01, 0.05]}
+}

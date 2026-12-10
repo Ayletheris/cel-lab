@@ -76,6 +76,38 @@ def _expression(expression, neighborhood, height):
     _require(valid(tree.body), "rules.expression: operatie sau directie nepermisa.")
 
 
+def _more_than_rule(rule, states, path):
+    """regula de tip voter: celula trece in "to" daca are mai multi vecini in a decat in b"""
+    pair = rule["more_than"]
+    _require(isinstance(pair, list) and len(pair) == 2, f"{path}.more_than: sunt necesare doua stari.")
+    for value in pair:
+        _integer(value, f"{path}.more_than")
+        _require(value in states, f"{path}.more_than: stare nedeclarata.")
+    _require("count" not in rule, f"{path}: more_than nu se combina cu count si in.")
+    _require("in" not in rule, f"{path}: more_than nu se combina cu count si in.")
+    converted = {"state": rule["from"], "condition": {"more_than": pair}, "next_state": rule["to"]}
+    if "prob" in rule:
+        converted["prob"] = rule["prob"]
+    return converted
+
+
+def _ml_options(ml):
+    """optiunile pentru setul de date ml (ex. sandpile are doar numere intregi mici)"""
+    _object(ml, {"numeric_max", "integer_values", "density"}, set(), "ml")
+    if "numeric_max" in ml:
+        value = ml["numeric_max"]
+        _require(type(value) in (int, float) and value > 0, "ml.numeric_max: se asteapta un numar pozitiv.")
+    if "integer_values" in ml:
+        _require(type(ml["integer_values"]) is bool, "ml.integer_values: se asteapta true sau false.")
+    if "density" in ml:
+        density = ml["density"]
+        _require(isinstance(density, list) and len(density) == 2, "ml.density: se asteapta [minim, maxim].")
+        for value in density:
+            _require(type(value) in (int, float) and 0 <= value <= 1, "ml.density: valori intre 0 si 1.")
+        _require(density[0] <= density[1], "ml.density: minimul trebuie sa fie cel mult maximul.")
+    return ml
+
+
 def _rules(rules, states, neighborhood, height):
     _require(isinstance(rules, list) and bool(rules), "rules: se asteapta o lista nevida.")
     for index, rule in enumerate(rules):
@@ -110,7 +142,7 @@ def _rules(rules, states, neighborhood, height):
     result, seen = [], set()
     for index, rule in enumerate(rules):
         path = f"rules[{index}]"
-        _object(rule, {"type", "from", "count", "in", "to", "otherwise", "prob"},
+        _object(rule, {"type", "from", "count", "in", "to", "otherwise", "prob", "more_than"},
                 {"type", "from", "to"}, path)
         conditional = {"count", "in", "otherwise"} & rule.keys()
         _require(not conditional or {"count", "in"} <= rule.keys(),
@@ -131,6 +163,9 @@ def _rules(rules, states, neighborhood, height):
                 _require(count <= maximum, f"{path}.in: maxim {maximum} vecini.")
             _require(len(set(counts)) == len(counts), f"{path}.in: valori duplicate.")
         if rule["from"] in seen:
+            continue
+        if "more_than" in rule:
+            result.append(_more_than_rule(rule, states, path))
             continue
         converted = {"state": rule["from"], "next_state": rule["to"]}
         if "prob" in rule:
@@ -156,7 +191,7 @@ def load_automaton_from_text(text: str, *, experiment_overrides: dict | None = N
     except ValueError as error:
         message = str(error)
         raise ValueError(message if message.startswith("JSON:") else "JSON invalid: numar prea mare.") from None
-    _object(data, {"version", "grid", "states", "neighborhood", "rules", "init", "experiment", "name"}, {"rules"}, "automat")
+    _object(data, {"version", "grid", "states", "neighborhood", "rules", "init", "experiment", "name", "ml"}, {"rules"}, "automat")
     name = data.get("name", "automaton")
     _require(isinstance(name, str) and bool(name.strip()), "name trebuie sa fie un text nevid.")
     _integer(data.get("version", DEFAULTS["version"]), "version")
@@ -205,6 +240,7 @@ def load_automaton_from_text(text: str, *, experiment_overrides: dict | None = N
                 _require(value in states, f"{path}: stare nedeclarata.")
     conflicts = [problem for problem in validate(data) if "contrazice" in problem]
     _require(not conflicts, " ".join(conflicts))
+    ml = _ml_options(data.get("ml", {}))
     experiment_config = data.get("experiment", {})
     _require(isinstance(experiment_config, dict), "experiment trebuie sa fie un obiect.")
     overrides = {} if experiment_overrides is None else experiment_overrides
@@ -216,7 +252,7 @@ def load_automaton_from_text(text: str, *, experiment_overrides: dict | None = N
         if (separator and child not in data.get(parent, {})) or (not separator and key not in data):
             defaults_used.append(key)
     return Automaton([height, width], "toroidal" if boundary == "wrap" else "fixed",
-                     states, neighborhood, rules, init, experiment=experiment, defaults_used=defaults_used, name=name)
+                     states, neighborhood, rules, init, experiment=experiment, defaults_used=defaults_used, name=name, ml=ml)
 
 
 def load_automaton(cale: str | Path, *, experiment_overrides: dict | None = None) -> Automaton:

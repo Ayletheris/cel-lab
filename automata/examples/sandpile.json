@@ -1,0 +1,13 @@
+{
+  "name": "Sandpile",
+  "version": 1,
+  "grid": {"width": 31, "height": 31, "boundary": "fixed"},
+  "states": ["number"],
+  "neighborhood": {"type": "von_neumann", "radius": 1},
+  "rules": [
+    {"type": "numeric",
+     "expression": "celula - 4*(celula >= 4) + (nord >= 4) + (sud >= 4) + (est >= 4) + (vest >= 4)"}
+  ],
+  "init": {"type": "center", "state": 200},
+  "ml": {"numeric_max": 7, "integer_values": true}
+}

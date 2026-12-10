@@ -11,6 +11,8 @@ from cellab.io.load import load_automaton
 from cellab.questions.stability import has_probability
 
 NUMERIC_MAX = 100.0
+MIN_DENSITY = 0.1
+MAX_DENSITY = 0.6
 TRAIN_PART = 0.7
 VAL_PART = 0.15
 
@@ -41,10 +43,7 @@ def random_grid(automaton, size, density, rng):
     height, width = size
     occupied = rng.random((height, width)) < density
     if is_numeric(automaton):
-        values = rng.uniform(0, NUMERIC_MAX, size=(height, width))
-        grid = np.zeros((height, width))
-        grid[occupied] = values[occupied]
-        return grid
+        return random_numeric_grid(automaton, height, width, occupied, rng)
     background = automaton.states[0]
     other_states = automaton.states[1:]
     grid = np.full((height, width), background, dtype=int)
@@ -52,6 +51,41 @@ def random_grid(automaton, size, density, rng):
         for c in range(width):
             if occupied[r, c]:
                 grid[r, c] = rng.choice(other_states)
+    return grid
+
+
+def density_range(automaton):
+    """cat de plina e grila de start (din "ml" in json, altfel intre 10% si 60%)"""
+    if "density" in automaton.ml:
+        return automaton.ml["density"][0], automaton.ml["density"][1]
+    return MIN_DENSITY, MAX_DENSITY
+
+
+def has_integer_values(automaton):
+    """true daca grila numerica tine doar numere intregi mici (ex. sandpile)"""
+    if not is_numeric(automaton):
+        return False
+    if "integer_values" not in automaton.ml:
+        return False
+    return automaton.ml["integer_values"]
+
+
+def numeric_max(automaton):
+    """cea mai mare valoare dintr-o grila numerica (din "ml" in json, altfel 100)"""
+    if "numeric_max" in automaton.ml:
+        return automaton.ml["numeric_max"]
+    return NUMERIC_MAX
+
+
+def random_numeric_grid(automaton, height, width, occupied, rng):
+    """grila numerica aleatoare; la sandpile valorile sunt intregi intre 0 si numeric_max"""
+    biggest = numeric_max(automaton)
+    if has_integer_values(automaton):
+        values = rng.integers(0, int(biggest) + 1, size=(height, width))
+    else:
+        values = rng.uniform(0, biggest, size=(height, width))
+    grid = np.zeros((height, width))
+    grid[occupied] = values[occupied]
     return grid
 
 
@@ -64,7 +98,8 @@ def grid_size_for(automaton, size):
 
 def simulate(automaton, shape, steps, rng):
     """Primește un automat și întoarce listele de grile înainte și după fiecare pas păstrat."""
-    density = rng.uniform(0.1, 0.6)
+    low, high = density_range(automaton)
+    density = rng.uniform(low, high)
     state = State(grid=random_grid(automaton, shape, density, rng), generation=0)
     xs = []
     ys = []
@@ -106,14 +141,19 @@ def neighborhood_radius(automaton):
 
 def make_meta(automaton, path, seed, shape, big_shape, simulations, steps):
     """Primește parametrii generării și întoarce metadatele setului."""
-    if is_numeric(automaton):
+    states = automaton.states
+    if has_integer_values(automaton):
+        # numere intregi mici: le tratam ca stari 0, 1, ..., numeric_max
+        kind = "discrete"
+        states = list(range(int(numeric_max(automaton)) + 1))
+    elif is_numeric(automaton):
         kind = "numeric"
     else:
         kind = "discrete"
     return {
         "automaton_name": automaton.name,
         "source": str(path),
-        "states": automaton.states,
+        "states": states,
         "radius": neighborhood_radius(automaton),
         "boundary": automaton.boundary,
         "kind": kind,
@@ -124,6 +164,7 @@ def make_meta(automaton, path, seed, shape, big_shape, simulations, steps):
         "big_grid_size": list(big_shape),
         "simulations": simulations,
         "steps": steps,
+        "numeric_max": numeric_max(automaton),
     }
 
 

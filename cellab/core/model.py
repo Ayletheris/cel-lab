@@ -21,6 +21,8 @@ class Automaton:
     experiment: Experiment = field(default_factory=Experiment)
     defaults_used: list[str] = field(default_factory=list, repr=False, compare=False)
     name: str = "automaton"
+    # optiuni pentru setul de date ml, din cheia "ml" a fisierului json
+    ml: dict = field(default_factory=dict)
 
 
 @dataclass

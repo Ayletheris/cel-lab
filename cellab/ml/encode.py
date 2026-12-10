@@ -6,6 +6,13 @@ import torch
 NUMERIC_SCALE = 100.0
 
 
+def numeric_scale(meta):
+    """cu cat impartim valorile numerice ca sa ajunga intre 0 si 1"""
+    if "numeric_max" in meta:
+        return meta["numeric_max"]
+    return NUMERIC_SCALE
+
+
 def state_indexes(grids, states):
     """Înlocuiește fiecare stare cu poziția ei în lista de stări."""
     indexes = np.zeros(grids.shape, dtype=int)
@@ -17,7 +24,7 @@ def state_indexes(grids, states):
 def encode(grids, meta):
     """Transformă grilele (N, H, W) în tensori float32 (N, C, H, W)."""
     if meta["kind"] == "numeric":
-        scaled = grids / NUMERIC_SCALE
+        scaled = grids / numeric_scale(meta)
         with_channel = np.expand_dims(scaled, axis=1)
         return torch.tensor(with_channel, dtype=torch.float32)
 
@@ -40,7 +47,7 @@ def decode(output, meta):
     """Transformă ieșirea rețelei în grile NumPy."""
     values = output.detach().cpu().numpy()
     if meta["kind"] == "numeric":
-        return values[:, 0] * NUMERIC_SCALE
+        return values[:, 0] * numeric_scale(meta)
 
     best_position = values.argmax(axis=1)
     grids = np.zeros(best_position.shape, dtype=int)

@@ -1,0 +1,12 @@
+{
+  "name": "Voter",
+  "version": 1,
+  "grid": {"width": 40, "height": 40, "boundary": "wrap"},
+  "states": [1, 2],
+  "neighborhood": {"type": "moore", "radius": 1},
+  "rules": [
+    {"type": "count", "from": 1, "more_than": [2, 1], "to": 2},
+    {"type": "count", "from": 2, "more_than": [1, 2], "to": 1}
+  ],
+  "init": {"type": "random", "percentages": {"1": 50, "2": 50}, "seed": 1}
+}

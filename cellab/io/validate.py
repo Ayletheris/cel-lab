@@ -190,6 +190,9 @@ def validate(automaton: Automaton | dict) -> list[str]:
         condition = rule.get("condition")
         if "condition" in rule:
             condition_references(condition, f"{path}.condition")
+        elif "more_than" in rule:
+            condition = {"more_than": rule["more_than"]}
+            condition_references(condition, path)
         elif "count" in rule or "counts" in rule:
             condition = {"neighbor_state": rule.get("count", rule.get("neighbor_state", 1)),
                          "counts": rule.get("in", rule.get("counts"))}

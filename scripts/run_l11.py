@@ -10,7 +10,10 @@ from cellab.ml.evaluate import evaluate
 from cellab.ml.plots import make_plots
 from cellab.ml.train import train
 
-AUTOMATA = ["life", "brians_brain", "forest_fire", "forest_fire_random", "rule30", "diffusion"]
+AUTOMATA = [
+    "life", "brians_brain", "forest_fire", "forest_fire_random", "rule30", "diffusion",
+    "cyclic", "crystal", "voter", "sandpile",
+]
 FULL = {"simulations": 500, "steps": 20, "size": 32, "big_size": 64, "epochs": 50}
 QUICK = {"simulations": 60, "steps": 8, "size": 16, "big_size": 32, "epochs": 8}
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
