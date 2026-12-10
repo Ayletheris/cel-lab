@@ -102,6 +102,27 @@ def test_save_load_same_predictions(life_dataset, tmp_path):
     assert np.array_equal(predict(restored, grids, restored_meta), predict(model, grids, meta))
 
 
+def test_fixed_steps_with_small_subset_and_radius_override(life_dataset, tmp_path, monkeypatch):
+    optimizer_step = torch.optim.Adam.step
+    updates = []
+
+    def count_step(optimizer, *args, **kwargs):
+        updates.append(1)
+        return optimizer_step(optimizer, *args, **kwargs)
+
+    monkeypatch.setattr(torch.optim.Adam, "step", count_step)
+    checkpoint = tmp_path / "radius_0.pt"
+    train(
+        life_dataset, epochs=1, batch_size=8, patience=1, out=checkpoint,
+        meta_override={"radius": 0}, train_size=2, optimizer_steps=7,
+    )
+    restored, meta = load_model(checkpoint)
+    assert len(updates) == 7
+    assert meta["radius"] == 0
+    assert restored.net[0].kernel_size == (1, 1)
+    assert load_dataset(life_dataset)["meta"]["radius"] == 1
+
+
 def test_rollout_shape():
     model = CellNet(LIFE_META)
     grid = np.zeros((8, 8), dtype=int)

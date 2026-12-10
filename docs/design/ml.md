@@ -55,3 +55,18 @@ Tabelul complet include train, validare, test, grile mari, verificarea pe mai mu
 Regula locală Rule 30 calculează următorul bit din trei celule vecine. În experimentul pe coloana centrală, rețeaua primește doar ultimii `k` biți din centru. Celulele din stânga și din dreapta lipsesc din intrare. Pentru `k = 16`, acuratețea este 76,8% pe train și 49,8% pe test, față de 48,9% pe test pentru baseline-ul majoritar. Pentru `k = 64`, acuratețea este 100% pe train și 46,9% pe test. Diferența indică supraînvățare. În acest experiment, modelul nu a prezis fiabil coloana centrală din istoricul ei.
 
 Experimentul se rulează din rădăcina proiectului cu `python -m cellab.ml.rule30_center` după instalarea dependențelor opționale ML. Ferestrele se împart cronologic în 70% antrenare, 15% validare și 15% test, după poziția bitului țintă. Ferestrele vecine de la granița seturilor pot împărți biți din trecut. În [rezultate](../../results/rule30_center.json), `majority_baseline` prezice mereu bitul majoritar din antrenare, iar `majority_fraction` arată frecvența clasei majoritare din fiecare segment.
+
+### Experimente de control pe Life
+
+Cu rază 0, filtrul 1 × 1 vede doar starea celulei curente. Pe TEST, rețeaua obține 71,9141%, exact cât baseline-ul care copiază grila. Cu rază 1 și același volum de date, rețeaua obține 100%. Două celule cu aceeași stare pot avea rezultate diferite în funcție de numărul de vecini vii, iar filtrul 1 × 1 nu le poate distinge.
+
+Cu rază 1, am testat subseturi incluse unul în altul, de 10, 50, 200, 1.000 și 1.394 de perechi de train. Fiecare model primește exact 2.000 de actualizări Adam, cu loturi de 16 perechi trase cu înlocuire din subsetul său. Măsurăm ultimul model pe aceleași 300 de perechi TEST. Balanced accuracy ajunge la 99,9978% cu 10 perechi și la 100% pentru toate mărimile începând de la 50. Zece perechi de grile 24 × 24 furnizează deja 5.760 de ținte la nivel de celulă. Scorurile arată cât a fost suficient pentru această selecție și acest TEST. [Rezultatele complete](../../results/control.json)
+
+![Life — efectul vecinilor și al numărului de perechi de antrenare](../../results/data_size.png)
+
+Pentru reproducere, rulați din rădăcina proiectului.
+
+```sh
+python -m cellab.cli dataset automata/examples/life.json --simulations 200 --steps 10 --size 24 --seed 0 --out data/datasets/life_control.npz
+python -m cellab.ml.control data/datasets/life_control.npz
+```

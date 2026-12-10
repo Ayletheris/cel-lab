@@ -31,6 +31,15 @@ def make_loss(meta, y_train):
     return nn.CrossEntropyLoss(weight=class_weights(y_train, meta))
 
 
+def update_batch(model, loss_fn, optimizer, x, y):
+    """Aplică o actualizare a ponderilor și întoarce pierderea lotului."""
+    optimizer.zero_grad()
+    loss = loss_fn(model(x), y)
+    loss.backward()
+    optimizer.step()
+    return loss.item()
+
+
 def train_one_epoch(model, loss_fn, optimizer, x, y, batch_size, generator):
     """Antrenează modelul pe toate loturile și întoarce pierderea medie."""
     model.train()
@@ -38,11 +47,7 @@ def train_one_epoch(model, loss_fn, optimizer, x, y, batch_size, generator):
     total = 0.0
     for start in range(0, len(x), batch_size):
         batch = order[start:start + batch_size]
-        loss = loss_fn(model(x[batch]), y[batch])
-        optimizer.zero_grad()
-        loss.backward()
-        optimizer.step()
-        total += loss.item() * len(batch)
+        total += update_batch(model, loss_fn, optimizer, x[batch], y[batch]) * len(batch)
     return total / len(x)
 
 
@@ -56,19 +61,27 @@ def validation_loss(model, loss_fn, x, y):
 
 def train(
     dataset_path, epochs=30, batch_size=64, lr=0.001, patience=5, seed=0,
-    out="models/model.pt", log=print,
+    out="models/model.pt", log=print, *, meta_override=None, train_size=None,
+    optimizer_steps=None,
 ):
-    """Antrenează rețeaua și întoarce modelul cu cea mai bună validare."""
+    """Selectează modelul pe validare sau păstrează ultimul pas din bugetul fix."""
     if epochs < 1 or batch_size < 1 or patience < 1:
         raise ValueError("epochs, batch_size și patience trebuie să fie cel puțin 1")
 
     torch.manual_seed(seed)
     data = load_dataset(dataset_path)
-    meta = data["meta"]
+    meta = dict(data["meta"], **(meta_override or {}))
     x_train, y_train = part(data, "train")
     x_val, y_val = part(data, "val")
     if len(x_train) == 0 or len(x_val) == 0:
         raise ValueError("Seturile de antrenare și validare trebuie să conțină grile")
+    if train_size is not None:
+        if not 1 <= train_size <= len(x_train):
+            raise ValueError("train_size trebuie să fie între 1 și mărimea setului train")
+        subset = np.random.default_rng(seed).permutation(len(x_train))[:train_size]
+        x_train, y_train = x_train[subset], y_train[subset]
+    if optimizer_steps is not None and optimizer_steps < 1:
+        raise ValueError("optimizer_steps trebuie să fie cel puțin 1")
 
     model = CellNet(meta)
     loss_fn = make_loss(meta, y_train)
@@ -81,6 +94,42 @@ def train(
 
     out = Path(out)
     out.parent.mkdir(parents=True, exist_ok=True)
+    settings = {"epochs": epochs, "batch_size": batch_size, "lr": lr, "seed": seed}
+    if train_size is not None:
+        settings["train_size"] = train_size
+    if optimizer_steps is None:
+        history = train_with_validation(
+            model, loss_fn, optimizer, train_inputs, train_targets, val_inputs,
+            val_targets, generator, epochs, batch_size, patience, out, log,
+        )
+    else:
+        settings["optimizer_steps"] = optimizer_steps
+        model.train()
+        total_loss = 0.0
+        for _ in range(optimizer_steps):
+            batch = torch.randint(len(train_inputs), (batch_size,), generator=generator)
+            total_loss += update_batch(
+                model, loss_fn, optimizer, train_inputs[batch], train_targets[batch],
+            )
+        history = [{
+            "epoch": 1,
+            "optimizer_steps": optimizer_steps,
+            "train_loss": total_loss / optimizer_steps,
+            "val_loss": validation_loss(model, loss_fn, val_inputs, val_targets),
+        }]
+        torch.save(model.state_dict(), out)
+
+    info = {"meta": meta, "history": history, "settings": settings}
+    out.with_suffix(".json").write_text(json.dumps(info), encoding="utf-8")
+    model.load_state_dict(torch.load(out, weights_only=True))
+    return model, meta, history
+
+
+def train_with_validation(
+    model, loss_fn, optimizer, train_inputs, train_targets, val_inputs,
+    val_targets, generator, epochs, batch_size, patience, out, log,
+):
+    """Salvează ponderile cu cea mai mică pierdere pe validare."""
     best_loss = None
     epochs_without_progress = 0
     history = []
@@ -100,8 +149,4 @@ def train(
             if epochs_without_progress == patience:
                 break
 
-    settings = {"epochs": epochs, "batch_size": batch_size, "lr": lr, "seed": seed}
-    info = {"meta": meta, "history": history, "settings": settings}
-    out.with_suffix(".json").write_text(json.dumps(info), encoding="utf-8")
-    model.load_state_dict(torch.load(out, weights_only=True))
-    return model, meta, history
+    return history

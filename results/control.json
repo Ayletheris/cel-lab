@@ -1,0 +1,60 @@
+{
+  "dataset": {
+    "automaton_name": "Game of Life",
+    "source": "automata/examples/life.json",
+    "states": [
+      0,
+      1
+    ],
+    "radius": 1,
+    "boundary": "fixed",
+    "kind": "discrete",
+    "rule_kind": "counts",
+    "stochastic": false,
+    "seed": 0,
+    "grid_size": [
+      24,
+      24
+    ],
+    "big_grid_size": [
+      64,
+      64
+    ],
+    "simulations": 200,
+    "steps": 10,
+    "test_pairs": 300
+  },
+  "settings": {
+    "optimizer_steps": 2000,
+    "batch_size": 16,
+    "lr": 0.001,
+    "seed": 0
+  },
+  "neighbors": {
+    "baseline_same": 0.7191411352695387,
+    "radius_0": 0.7191411352695387,
+    "radius_1": 1.0
+  },
+  "data_size": [
+    {
+      "train_pairs": 10,
+      "balanced_acc": 0.999978363417733
+    },
+    {
+      "train_pairs": 50,
+      "balanced_acc": 1.0
+    },
+    {
+      "train_pairs": 200,
+      "balanced_acc": 1.0
+    },
+    {
+      "train_pairs": 1000,
+      "balanced_acc": 1.0
+    },
+    {
+      "train_pairs": 1394,
+      "balanced_acc": 1.0
+    }
+  ]
+}
