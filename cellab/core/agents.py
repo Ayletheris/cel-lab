@@ -13,9 +13,69 @@ def identity(grid, params, boundary, rng):
     return grid.copy()
 
 
+# ---------- langton's ant ----------
+# starea = culoare * 5 + furnica (ex. 7 = negru cu furnica spre est)
+NO_ANT = 0
+NORTH = 1
+EAST = 2
+SOUTH = 3
+WEST = 4
+WHITE = 0
+BLACK = 1
+DIRECTIONS_PER_COLOR = 5      # 0 = fara furnica, 1..4 = directia
+
+TURN_RIGHT = {NORTH: EAST, EAST: SOUTH, SOUTH: WEST, WEST: NORTH}
+TURN_LEFT = {NORTH: WEST, WEST: SOUTH, SOUTH: EAST, EAST: NORTH}
+MOVES = {NORTH: (-1, 0), EAST: (0, 1), SOUTH: (1, 0), WEST: (0, -1)}
+
+
+def make_state(color, ant):
+    """culoarea si furnica intr-un singur numar: culoare * 5 + furnica"""
+    return color * DIRECTIONS_PER_COLOR + ant
+
+
+def cell_color(state):
+    """culoarea celulei (WHITE sau BLACK) dintr-o stare"""
+    return state // DIRECTIONS_PER_COLOR
+
+
+def cell_ant(state):
+    """furnica din celula (NO_ANT sau o directie) dintr-o stare"""
+    return state % DIRECTIONS_PER_COLOR
+
+
+def langton(grid, params, boundary, rng):
+    """un pas pentru toate furnicile: pe alb la dreapta, pe negru la stanga, apoi inainte"""
+    height, width = grid.shape
+    new_colors = cell_color(grid)                 # merge pe toata grila deodata
+    new_ants = np.zeros(grid.shape, dtype=int)
+    ant_positions = np.argwhere(cell_ant(grid) != NO_ANT)
+    for r, c in ant_positions:                    # de obicei 1-5 furnici
+        ant = cell_ant(grid[r, c])
+        color = cell_color(grid[r, c])
+        if color == WHITE:
+            direction = TURN_RIGHT[ant]
+            new_colors[r, c] = BLACK
+        else:
+            direction = TURN_LEFT[ant]
+            new_colors[r, c] = WHITE
+        row_change, column_change = MOVES[direction]
+        new_r = r + row_change
+        new_c = c + column_change
+        if boundary == "toroidal":
+            new_r = new_r % height
+            new_c = new_c % width
+        elif new_r < 0 or new_r >= height or new_c < 0 or new_c >= width:
+            continue                           # furnica iese din grila fixa si dispare
+        if new_ants[new_r, new_c] == NO_ANT:   # doua furnici pe aceeasi celula: ramane prima
+            new_ants[new_r, new_c] = direction
+    return make_state(new_colors, new_ants)
+
+
 # numele modelului -> functia care face un pas
 MODELS = {
     "identity": identity,
+    "langton": langton,
 }
 
 # modelele care folosesc numere aleatoare (rng)

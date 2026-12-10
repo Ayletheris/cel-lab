@@ -8,6 +8,7 @@ import numpy as np
 from cellab.core.model import State
 from cellab.core.step import rule_kind, step
 from cellab.io.load import load_automaton
+from cellab.ml.start_grids import special_start
 from cellab.questions.stability import has_probability
 
 NUMERIC_MAX = 100.0
@@ -41,6 +42,9 @@ def is_numeric(automaton):
 def random_grid(automaton, size, density, rng):
     """Primește un automat și un generator aleator și întoarce o grilă cu densitatea cerută."""
     height, width = size
+    special = special_start(automaton, height, width, density, rng)
+    if special is not None:
+        return special
     occupied = rng.random((height, width)) < density
     if is_numeric(automaton):
         return random_numeric_grid(automaton, height, width, occupied, rng)
