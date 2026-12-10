@@ -1,0 +1,57 @@
+# Livrabil 3 — Învățarea regulilor automatelor celulare
+
+## Date generate
+
+Pornim simulări cu grile aleatoare, cu densități inițiale între 10% și 60%, și salvăm perechi de grile succesive `(x, y)`, unde `y = step(x)`. Seturile acoperă Life, Brian's Brain, Forest Fire determinist și probabilistic, Rule 30 și Diffusion. Rularea completă folosește 500 de simulări a câte 20 de pași pentru fiecare automat și omite perechile gol → gol. Fiecare pereche păstrează identificatorul simulării. Generăm și grile mai mari din simulări separate pentru evaluare. Formatul NPZ și comenzile de generare sunt descrise în [dataset.md](dataset.md).
+
+## Împărțirea pe simulări și scorul de test
+
+Împărțim simulările în 70% train, 15% validare și 15% test. Toate perechile dintr-o simulare aparțin aceluiași set. Două generații consecutive seamănă între ele, iar o împărțire pe perechi ar putea pune grile aproape identice în train și test. Train actualizează ponderile, validarea selectează modelul, iar testul măsoară generalizarea pe simulări rezervate evaluării. Grilele mai mari verifică separat transferul la alte dimensiuni.
+
+## Rețeaua
+
+```text
+Grilă H × W, C canale
+  ↓ Conv2d (2r+1) × (2r+1), C → 32 + ReLU
+  ↓ Conv2d 1 × 1, 32 → 32 + ReLU
+  ↓ Conv2d 1 × 1, 32 → C
+Predicție H × W, C canale
+```
+
+Pentru stări discrete, intrarea are câte un canal one-hot pe stare, iar ieșirea are câte un logit pe stare. Diffusion folosește un singur canal numeric. Prima convoluție citește vecinătatea de rază `r`, iar convoluțiile 1 × 1 combină rezultatele la fiecare celulă. Aceleași ponderi se aplică peste tot și straturile nu depind de o dimensiune fixă a grilei. Padding-ul păstrează dimensiunea și respectă frontiera automatului, circulară sau fixă cu zero.
+
+## Antrenarea
+
+Folosim Adam și cross-entropy pentru stări discrete, respectiv MSE pentru Diffusion. Pentru regulile discrete deterministe, ponderăm clasele rare cu inversul rădăcinii frecvenței lor relative pentru a le crește contribuția la pierdere. Pentru regulile cu `prob`, cross-entropy rămâne neponderată. Ponderarea ar modifica distribuția pe care modelul este încurajat să o estimeze și ar distorsiona probabilitățile de tranziție. Salvăm modelul cu cea mai mică pierdere pe validare și oprim antrenarea după numărul configurat de epoci consecutive fără îmbunătățire.
+
+## Rezultate
+
+Tabelul complet include train, validare, test, grile mari, verificarea pe mai mulți pași și testele exhaustive. Mai jos sunt coloanele de test. Baseline-ul copiază grila curentă. Pentru automatele discrete raportăm balanced accuracy, media acurateților pe stări. Pentru Diffusion raportăm MAE, unde o valoare mai mică este mai bună. [Tabelul complet](../../results/tabel.md)
+
+| Automat | Baseline pe test | Rețea pe test |
+| --- | ---: | ---: |
+| Life | 0.7191 | 1.0000 |
+| Brian's Brain | 0.2824 | 1.0000 |
+| Forest Fire | 0.6522 | 1.0000 |
+| Forest Fire Random | 0.5715 | 0.9078 |
+| Rule 30 | 0.5278 | 1.0000 |
+| Diffusion (MAE) | 3.4562 | 0.1454 |
+
+![Life — acum, rețea, simulator și greșeli](../../results/life_example.png)
+
+![Life — pierderea pe train și validare](../../results/life_loss.png)
+
+![Life — predicție iterată pe 10 pași](../../results/life_rollout.png)
+
+## Interpretare
+
+- **Life și Forest Fire determinist.** Rețeaua a învățat complet regula locală în verificarea exhaustivă, cu 512/512, respectiv 19.683/19.683 vecinătăți corecte.
+- **Brian's Brain.** Acuratețea pe celule este 100% pe train și test și puțin sub 100% pe validare și grila mare. Verificarea exhaustivă găsește două greșeli din 19.683 de vecinătăți. Acuratețea perfectă pe train indică faptul că tiparele greșite nu au fost întâlnite la antrenare. [Raportul Brian's Brain](../../results/brians_brain.json)
+- **Forest Fire Random.** Modelul estimează 4,93% pentru apariția unui copac într-o celulă goală și 1,10% pentru aprinderea unui copac fără foc vecin, aproape de valorile de 5% și 1% din simulator.
+- **Rule 30.** Rețeaua locală are 100% pe test când vede vecinii, iar experimentul pe coloana centrală folosește numai istoricul centrului și generalizează slab.
+
+### Predicția coloanei centrale din Rule 30
+
+Regula locală Rule 30 calculează următorul bit din trei celule vecine. În experimentul pe coloana centrală, rețeaua primește doar ultimii `k` biți din centru. Celulele din stânga și din dreapta lipsesc din intrare. Pentru `k = 16`, acuratețea este 76,8% pe train și 49,8% pe test, față de 48,9% pe test pentru baseline-ul majoritar. Pentru `k = 64`, acuratețea este 100% pe train și 46,9% pe test. Diferența indică supraînvățare. În acest experiment, modelul nu a prezis fiabil coloana centrală din istoricul ei.
+
+Experimentul se rulează din rădăcina proiectului cu `python -m cellab.ml.rule30_center` după instalarea dependențelor opționale ML. Ferestrele se împart cronologic în 70% antrenare, 15% validare și 15% test, după poziția bitului țintă. Ferestrele vecine de la granița seturilor pot împărți biți din trecut. În [rezultate](../../results/rule30_center.json), `majority_baseline` prezice mereu bitul majoritar din antrenare, iar `majority_fraction` arată frecvența clasei majoritare din fiecare segment.

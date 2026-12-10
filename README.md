@@ -32,11 +32,11 @@ Prima data (Windows, PowerShell):
 git clone https://github.com/Ayletheris/cel-lab.git
 cd cel-lab
 python -m venv .venv
-.venv\Scripts\python -m pip install -e . pytest
-.venv\Scripts\python -m pytest -q
+.\.venv\Scripts\python.exe scripts/install.py
+.\.venv\Scripts\python.exe -m pytest -q
 ```
 
-Pe Mac / Linux e la fel, doar ca scrii `.venv/bin/python` in loc de `.venv\Scripts\python`.
+Pe macOS/Linux folosește `.venv/bin/python` în loc de `.\.venv\Scripts\python.exe`.
 
 Daca vrei sa rulezi doar testele pt citire, stare si salvare:
 
@@ -44,19 +44,47 @@ Daca vrei sa rulezi doar testele pt citire, stare si salvare:
 .venv\Scripts\python -m pytest tests/io/ -q
 ```
 
-## Livrabilul 3: date, retea si rezultate
+## Livrabil 3
 
-Din folderul proiectului, instalezi dependintele ML si rulezi intregul experiment:
+Din rădăcina proiectului, activează mediul virtual cu `.\.venv\Scripts\Activate.ps1`
+în PowerShell sau `source .venv/bin/activate` pe macOS/Linux. Pentru instalarea
+proiectului cu dependențele ML poți folosi și `python scripts/install.py`.
 
+### Fluxul complet pe Life și rularea rapidă
+
+```sh
+pip install torch --index-url https://download.pytorch.org/whl/cpu
+pip install matplotlib
+python -m cellab.cli dataset automata/examples/life.json
+python -m cellab.cli train data/datasets/life.npz
+python -m cellab.cli evaluate models/life.pt data/datasets/life.npz
+python scripts/run_l11.py --quick
 ```
-.venv\Scripts\python -m pip install -e ".[ml]"
-.venv\Scripts\python scripts/run_l11.py
-```
 
-Pentru o verificare rapida: `.venv\Scripts\python scripts/run_l11.py --quick`.
-Poti alege doar unele automate cu `--only life rule30`. Scriptul genereaza din nou
-datele, modelele, imaginile si `results/tabel.md`. Scorul raportat este cel de pe TEST;
-Diffusion foloseste MAE, iar celelalte automate folosesc balanced_acc.
+Ultima comandă pornește singură demo-ul pentru toate cele șase automate. Comenzile
+de dataset, train și evaluate arată separat pașii pentru Life. Scriptul scrie
+datele, modelele, imaginile și tabelul. Comenzile de mai sus pot suprascrie
+rezultatele din `results/`. Pentru prezentare folosiți directorul separat de
+mai jos. Fără `--quick` rulează experimentul complet.
+Poți selecta automate cu `--only life rule30`. Rezultatele pe test folosesc
+balanced accuracy, iar Diffusion folosește MAE.
+
+### Demo la laborator — 5 minute
+
+Porniți `python scripts/run_l11.py --quick --output-root .venv/l3-demo` în timp ce
+vorbiți. Opțiunea păstrează rezultatele complete din repository pentru prezentare
+și scrie rularea rapidă în `.venv/l3-demo/results/`. Rularea rapidă folosește
+mai puține simulări și epoci, deci produce alte scoruri. Pentru demo este
+suficientă această comandă după instalare.
+
+| Timp | Cine | Ce arată |
+| --- | --- | --- |
+| 0:00–1:30 | Date | Pornește demo-ul. Explică perechile de generații, împărțirea pe simulări și rolul setului de test. |
+| 1:30–3:00 | Rețea | Arată [schema straturilor](docs/design/ml.md#rețeaua) și [imaginea Life](results/life_example.png) cu panourile „acum”, „rețea”, „simulator” și „greșeli”. Explică verificarea Life pe toate cele 512 vecinătăți, cu 512/512 corecte în rularea completă. |
+| 3:00–5:00 | Evaluare | Compară baseline-ul cu rețeaua pe TEST în [tabel](results/tabel.md). Arată că Forest Fire Random estimează circa 5% și 1%. Încheie cu Rule 30 central. Scorurile din cerința de demo sunt 67% pe train și 49% pe test. [Rularea salvată](results/rule30_center.json) pentru 16 biți are 76,8% și 49,8%. În ambele cazuri, diferența indică supraînvățare. |
+
+[Documentația ML](docs/design/ml.md) explică datele, antrenarea și rezultatele.
+Conversațiile cu AI folosite la livrabil se păstrează în [docs/ai-logs](docs/ai-logs/).
 
 ## Demo pentru laborator (Livrabil 2)
 

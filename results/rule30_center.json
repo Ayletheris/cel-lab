@@ -1,0 +1,96 @@
+{
+  "generations": 3000,
+  "epochs": 200,
+  "batch_size": 64,
+  "seed": 0,
+  "results": [
+    {
+      "k": 8,
+      "majority_bit": 0,
+      "train": {
+        "examples": 2095,
+        "accuracy": 0.6085918854415274,
+        "majority_baseline": 0.5107398568019093,
+        "majority_fraction": 0.5107398568019093
+      },
+      "val": {
+        "examples": 449,
+        "accuracy": 0.5456570155902004,
+        "majority_baseline": 0.49888641425389757,
+        "majority_fraction": 0.5011135857461024
+      },
+      "test": {
+        "examples": 449,
+        "accuracy": 0.47438752783964366,
+        "majority_baseline": 0.48997772828507796,
+        "majority_fraction": 0.5100222717149221
+      }
+    },
+    {
+      "k": 16,
+      "majority_bit": 0,
+      "train": {
+        "examples": 2089,
+        "accuracy": 0.768310196266156,
+        "majority_baseline": 0.5107707036859741,
+        "majority_fraction": 0.5107707036859741
+      },
+      "val": {
+        "examples": 448,
+        "accuracy": 0.5290178571428571,
+        "majority_baseline": 0.5,
+        "majority_fraction": 0.5
+      },
+      "test": {
+        "examples": 448,
+        "accuracy": 0.49776785714285715,
+        "majority_baseline": 0.4888392857142857,
+        "majority_fraction": 0.5111607142857143
+      }
+    },
+    {
+      "k": 32,
+      "majority_bit": 0,
+      "train": {
+        "examples": 2078,
+        "accuracy": 0.9282964388835419,
+        "majority_baseline": 0.5120307988450433,
+        "majority_fraction": 0.5120307988450433
+      },
+      "val": {
+        "examples": 445,
+        "accuracy": 0.503370786516854,
+        "majority_baseline": 0.4943820224719101,
+        "majority_fraction": 0.5056179775280899
+      },
+      "test": {
+        "examples": 446,
+        "accuracy": 0.4439461883408072,
+        "majority_baseline": 0.4910313901345291,
+        "majority_fraction": 0.5089686098654709
+      }
+    },
+    {
+      "k": 64,
+      "majority_bit": 0,
+      "train": {
+        "examples": 2055,
+        "accuracy": 1.0,
+        "majority_baseline": 0.5124087591240876,
+        "majority_fraction": 0.5124087591240876
+      },
+      "val": {
+        "examples": 441,
+        "accuracy": 0.5215419501133787,
+        "majority_baseline": 0.4943310657596372,
+        "majority_fraction": 0.5056689342403629
+      },
+      "test": {
+        "examples": 441,
+        "accuracy": 0.46938775510204084,
+        "majority_baseline": 0.49206349206349204,
+        "majority_fraction": 0.5079365079365079
+      }
+    }
+  ]
+}
