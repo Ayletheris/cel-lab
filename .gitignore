@@ -11,3 +11,4 @@ data/datasets/*
 !data/datasets/.gitkeep
 *.pt
 *.pth
+!data/datasets/MANIFEST.md
