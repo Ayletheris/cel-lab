@@ -7,6 +7,9 @@ agentii, directiile, vitezele si energiile sunt stari, deci grila ramane una sin
 
 import numpy as np
 
+from cellab.core.neighborhood import make_kernel
+from cellab.core.neighbors import count_neighbors
+
 
 def identity(grid, params, boundary, rng):
     """model de proba: intoarce grila neschimbata"""
@@ -168,16 +171,110 @@ def falling_sand(grid, params, boundary, rng):
     return new_grid
 
 
+# ---------- schelling (segregare) ----------
+# EMPTY = 0 e definit mai sus, la falling sand
+GROUP_A = 1
+GROUP_B = 2
+
+
+def is_unhappy(grid, r, c, same_count, other_count, threshold):
+    """un agent e nemultumit daca sub threshold din vecinii ocupati sunt din grupul lui"""
+    occupied = same_count + other_count
+    if grid[r, c] == EMPTY or occupied == 0:
+        return False
+    return same_count / occupied < threshold
+
+
+def group_counts(grid, boundary):
+    """pentru fiecare celula: cati vecini are din grupul a si cati din grupul b"""
+    kernel = make_kernel("moore", 1)
+    count_a = count_neighbors(grid, GROUP_A, kernel, boundary)
+    count_b = count_neighbors(grid, GROUP_B, kernel, boundary)
+    return count_a, count_b
+
+
+def unhappy_agents(grid, boundary, threshold):
+    """lista pozitiilor (r, c) ale agentilor nemultumiti"""
+    count_a, count_b = group_counts(grid, boundary)
+    height, width = grid.shape
+    result = []
+    for r in range(height):
+        for c in range(width):
+            if grid[r, c] == GROUP_A:
+                same = count_a[r, c]
+                other = count_b[r, c]
+            else:
+                same = count_b[r, c]
+                other = count_a[r, c]
+            if is_unhappy(grid, r, c, same, other, threshold):
+                result.append((r, c))
+    return result
+
+
+def empty_cells(grid):
+    """lista pozitiilor (r, c) ale celulelor goale"""
+    height, width = grid.shape
+    result = []
+    for r in range(height):
+        for c in range(width):
+            if grid[r, c] == EMPTY:
+                result.append((r, c))
+    return result
+
+
+def schelling(grid, params, boundary, rng):
+    """agentii nemultumiti se muta pe celule goale alese la intamplare, oriunde in grila"""
+    threshold = params.get("threshold", 0.4)
+    movers = unhappy_agents(grid, boundary, threshold)
+    free = empty_cells(grid)               # doar celulele goale din grila veche
+    rng.shuffle(movers)
+    rng.shuffle(free)
+    new_grid = grid.copy()
+    for i in range(min(len(movers), len(free))):
+        old_r, old_c = movers[i]
+        new_r, new_c = free[i]
+        new_grid[new_r, new_c] = grid[old_r, old_c]
+        new_grid[old_r, old_c] = EMPTY
+    return new_grid
+
+
+def segregation(grid, boundary):
+    """media, pe toti agentii, a fractiei de vecini ocupati din acelasi grup"""
+    count_a, count_b = group_counts(grid, boundary)
+    fractions = []
+    height, width = grid.shape
+    for r in range(height):
+        for c in range(width):
+            if grid[r, c] == EMPTY:
+                continue
+            occupied = count_a[r, c] + count_b[r, c]
+            if occupied == 0:
+                continue
+            if grid[r, c] == GROUP_A:
+                fractions.append(count_a[r, c] / occupied)
+            else:
+                fractions.append(count_b[r, c] / occupied)
+    if len(fractions) == 0:
+        return 0.0
+    return float(np.mean(fractions))
+
+
+def unhappy_count(grid, boundary, threshold=0.4):
+    """cati agenti sunt nemultumiti; la 0 automatul s-a oprit (q2 pentru schelling)"""
+    return len(unhappy_agents(grid, boundary, threshold))
+
+
 # numele modelului -> functia care face un pas
 MODELS = {
     "identity": identity,
     "langton": langton,
     "traffic": traffic,
     "falling_sand": falling_sand,
+    "schelling": schelling,
 }
 
 # modelele care folosesc numere aleatoare (rng)
-RANDOM_MODELS = set()
+RANDOM_MODELS = {"schelling"}
 
 
 def model_params(rule):
