@@ -123,11 +123,57 @@ def traffic(grid, params, boundary, rng):
     return new_grid
 
 
+# ---------- falling sand ----------
+EMPTY = 0
+SAND = 1
+ROCK = 2
+WATER = 3
+SAND_MOVES = [(1, 0), (1, -1), (1, 1)]                    # jos, jos-stanga, jos-dreapta
+WATER_MOVES = [(1, 0), (1, -1), (1, 1), (0, -1), (0, 1)]  # + stanga, dreapta
+
+
+def possible_moves(kind):
+    """miscarile pe care le incearca o particula, in ordine"""
+    if kind == SAND:
+        return SAND_MOVES
+    if kind == WATER:
+        return WATER_MOVES
+    return []
+
+
+def falling_sand(grid, params, boundary, rng):
+    """un pas: fiecare particula se muta cel mult o celula, intr-o celula goala in grila veche"""
+    height, width = grid.shape
+    new_grid = grid.copy()
+    taken = np.zeros(grid.shape, dtype=bool)      # celule ocupate deja in pasul asta
+    moved = np.zeros(grid.shape, dtype=bool)      # particule mutate deja
+    for phase in range(len(WATER_MOVES)):         # intai toate "jos", apoi toate "jos-stanga" etc.
+        for r in range(height):
+            for c in range(width):
+                kind = grid[r, c]
+                moves = possible_moves(kind)
+                if moved[r, c] or phase >= len(moves):
+                    continue
+                row_change, column_change = moves[phase]
+                new_r = r + row_change
+                new_c = c + column_change
+                if new_r < 0 or new_r >= height or new_c < 0 or new_c >= width:
+                    continue
+                if grid[new_r, new_c] != EMPTY or taken[new_r, new_c]:
+                    continue
+                taken[new_r, new_c] = True
+                moved[r, c] = True
+                new_grid[new_r, new_c] = kind
+                new_grid[r, c] = EMPTY
+    return new_grid
+
+
 # numele modelului -> functia care face un pas
 MODELS = {
     "identity": identity,
     "langton": langton,
     "traffic": traffic,
+    "falling_sand": falling_sand,
 }
 
 # modelele care folosesc numere aleatoare (rng)

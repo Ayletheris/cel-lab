@@ -1,0 +1,9 @@
+{
+  "name": "Falling Sand",
+  "version": 1,
+  "grid": {"width": 32, "height": 32, "boundary": "fixed"},
+  "states": [0, 1, 2, 3],
+  "neighborhood": {"type": "moore", "radius": 2},
+  "rules": [{"type": "agent", "model": "falling_sand", "params": {}}],
+  "init": {"type": "random", "percentages": {"0": 70, "1": 20, "3": 10}, "seed": 1}
+}

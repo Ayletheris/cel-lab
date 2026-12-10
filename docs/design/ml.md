@@ -80,3 +80,7 @@ python -m cellab.ml.control data/datasets/life_control.npz
 Reteaua vede doar grila de acum. Daca o celula bolnava ar avea o singura stare I, din grila nu s-ar vedea de cate ture e bolnava, deci nici reteaua, nici simulatorul n-ar sti cand trece in R. De aceea fiecare tura are starea ei: I1, I2, I3, apoi R. O celula sanatoasa se imbolnaveste daca are cel putin 2 vecini in I1, I2 sau I3 adunati (`"count": [1, 2, 3]` in JSON). Asa tot ce trebuie tinut minte se vede in grila, iar reteaua invata regula ca la Life.
 
 Varianta `epidemic_random` are sansa 0.3 de infectare. Acolo comparam, pe test, cat de des trece fiecare stare in fiecare stare in simulator si cat zice reteaua (cheia `transitions` din rezultate).
+
+### Falling Sand: ce raza trebuie
+
+O particula se muta o singura celula, dar cine castiga o celula pe care o vor doua particule depinde si de vecinii lor. Am incercat raza 2 si raza 3 (200 de simulari x 10 pasi, grila 24 x 24, 30 de epoci): amandoua dau ~98,9% balanced accuracy pe test, fata de 48% pentru "ramane la fel". Am pastrat raza 2, cea mai mica. Apa de la suprafata curge stanga-dreapta la nesfarsit, deci o grila cu apa nu ajunge niciodata stabila; comanda `stable` se foloseste doar pe nisip.

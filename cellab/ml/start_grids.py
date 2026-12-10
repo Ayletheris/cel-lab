@@ -6,7 +6,7 @@ aici facem grile care seamana cu ce apare cand rulezi automatul.
 
 import numpy as np
 
-from cellab.core.agents import BLACK, NORTH, WEST, WHITE, make_state
+from cellab.core.agents import BLACK, EMPTY, NORTH, ROCK, SAND, WATER, WEST, WHITE, make_state
 
 MAX_ANTS = 5
 
@@ -25,9 +25,24 @@ def langton_start(height, width, density, rng):
     return make_state(colors, ants)
 
 
+def sand_start(height, width, density, rng):
+    """podea de piatra jos, cateva pietre si nisip/apa aleatoare in jumatatea de sus"""
+    grid = np.full((height, width), EMPTY, dtype=int)
+    grid[height - 1] = ROCK
+    for r in range(height - 1):
+        for c in range(width):
+            chance = rng.random()
+            if r < height // 2 and chance < density:
+                grid[r, c] = rng.choice([SAND, WATER])
+            elif chance < 0.03:
+                grid[r, c] = ROCK
+    return grid
+
+
 # numele modelului agent -> functia care face grila de start
 START_GRIDS = {
     "langton": langton_start,
+    "falling_sand": sand_start,
 }
 
 
