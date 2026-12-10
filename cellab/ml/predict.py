@@ -47,3 +47,20 @@ def rollout(model, grid, steps, meta):
         current = predict(model, batch, meta)[0]
         grids.append(current)
     return grids
+
+
+def sample_step(model, grid, meta, rng):
+    """un pas in care fiecare celula e aleasa la intamplare dupa probabilitatile retelei"""
+    batch = np.expand_dims(grid, axis=0)
+    probabilities = predict_proba(model, batch, meta)[0]    # (K, H, W)
+    states = meta["states"]
+    height, width = grid.shape
+    new_grid = np.zeros(grid.shape, dtype=int)
+    for r in range(height):
+        for c in range(width):
+            cell_probabilities = probabilities[:, r, c].astype(float)
+            # impartim la suma ca sa dea exact 1 (float32 poate da 0.9999999)
+            cell_probabilities = cell_probabilities / cell_probabilities.sum()
+            position = rng.choice(len(states), p=cell_probabilities)
+            new_grid[r, c] = states[position]
+    return new_grid

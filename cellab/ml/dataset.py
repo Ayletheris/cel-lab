@@ -8,10 +8,12 @@ import numpy as np
 from cellab.core.model import State
 from cellab.core.step import rule_kind, step
 from cellab.io.load import load_automaton
-from cellab.ml.start_grids import special_start
+from cellab.ml.start_grids import agent_model, special_start
 from cellab.questions.stability import has_probability
 
 NUMERIC_MAX = 100.0
+# modele nelocale: un agent se poate muta oriunde, deci reteaua vede si media pe grila
+GLOBAL_MODELS = {"schelling", "ecosystem"}
 MIN_DENSITY = 0.1
 MAX_DENSITY = 0.6
 TRAIN_PART = 0.7
@@ -169,6 +171,7 @@ def make_meta(automaton, path, seed, shape, big_shape, simulations, steps):
         "simulations": simulations,
         "steps": steps,
         "numeric_max": numeric_max(automaton),
+        "global_view": agent_model(automaton) in GLOBAL_MODELS,
     }
 
 

@@ -84,3 +84,13 @@ Varianta `epidemic_random` are sansa 0.3 de infectare. Acolo comparam, pe test, 
 ### Falling Sand: ce raza trebuie
 
 O particula se muta o singura celula, dar cine castiga o celula pe care o vor doua particule depinde si de vecinii lor. Am incercat raza 2 si raza 3 (200 de simulari x 10 pasi, grila 24 x 24, 30 de epoci): amandoua dau ~98,9% balanced accuracy pe test, fata de 48% pentru "ramane la fel". Am pastrat raza 2, cea mai mica. Apa de la suprafata curge stanga-dreapta la nesfarsit, deci o grila cu apa nu ajunge niciodata stabila; comanda `stable` se foloseste doar pe nisip.
+
+### Reteaua pentru toate tipurile
+
+Fata de reteaua de la Livrabilul 3, `CellNet` are acum trei optiuni, luate din meta-ul setului de date:
+
+- **raza r**: in loc de un singur filtru (2r+1) x (2r+1) punem r straturi mici de 3 x 3 unul dupa altul. La raza 1 reteaua e exact ca inainte (1.730 de parametri la Life). La Traffic (raza 5) sunt 5 straturi.
+- **automate 1D** (Rule 30, Traffic): straturi de 1 x 3, ca sa nu se uite in sus si in jos pe o grila cu o singura linie.
+- **vedere pe toata grila** (Schelling, ecosistem): dupa straturile locale calculam media pe toata grila si o lipim la fiecare celula. Asa reteaua "stie" de exemplu cate locuri libere sunt in total.
+
+Pentru automatele aleatoare, `sample_step` alege starea fiecarei celule la intamplare, dupa probabilitatile date de retea, in loc sa ia starea cea mai probabila.
