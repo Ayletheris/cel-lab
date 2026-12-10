@@ -1,10 +1,70 @@
 """Evaluarea modelului și a predicțiilor de bază pe seturile de grile."""
 
+import itertools
 import json
 from pathlib import Path
 
+import numpy as np
+
+from cellab.core.model import State
+from cellab.core.step import step
+from cellab.io.load import load_automaton
 from cellab.ml.dataset import load_dataset, part
 from cellab.ml.metrics import baseline_majority, baseline_same, metrics
+
+
+def simulate_all(automaton, grids):
+    """Simulează un pas pentru fiecare grilă și întoarce grilele următoare."""
+    next_grids = []
+    for grid in grids:
+        next_state = step(automaton, State(grid))
+        next_grids.append(next_state.grid)
+    return np.stack(next_grids)
+
+
+def rollout_accuracy(model, meta, x_test, steps=10, count=50):
+    """Compară evoluția rețelei cu simulatorul la fiecare pas; numeric întoarce MAE."""
+    from cellab.ml.predict import predict
+
+    automaton = load_automaton(meta["source"])
+    simulator_grids = x_test[:count].copy()
+    network_grids = x_test[:count].copy()
+    scores = []
+    for _ in range(steps):
+        simulator_grids = simulate_all(automaton, simulator_grids)
+        network_grids = predict(model, network_grids, meta)
+        if meta["kind"] == "numeric":
+            scores.append(float(np.abs(simulator_grids - network_grids).mean()))
+        else:
+            scores.append(float((simulator_grids == network_grids).mean()))
+    return scores
+
+
+def all_patches(states):
+    """Construiește toate vecinătățile 3×3 posibile pentru stările primite."""
+    patches = []
+    for values in itertools.product(states, repeat=9):
+        patches.append(np.array(values).reshape(3, 3))
+    return np.stack(patches)
+
+
+def all_neighborhoods_test(model, meta):
+    """Numără centrele prezise corect pentru toate vecinătățile 3×3."""
+    from cellab.ml.model import CellNet
+    from cellab.ml.predict import predict
+
+    automaton = load_automaton(meta["source"])
+    automaton.boundary = "fixed"
+    fixed_meta = dict(meta)
+    fixed_meta["boundary"] = "fixed"
+    fixed_model = CellNet(fixed_meta)
+    fixed_model.load_state_dict(model.state_dict())
+    fixed_model.eval()
+    patches = all_patches(meta["states"])
+    true_centers = simulate_all(automaton, patches)[:, 1, 1]
+    predicted_centers = predict(fixed_model, patches, fixed_meta)[:, 1, 1]
+    correct = int(np.sum(predicted_centers == true_centers))
+    return {"total": len(patches), "correct": correct}
 
 
 def evaluate(model_path, dataset_path, out=None):
@@ -30,6 +90,14 @@ def evaluate(model_path, dataset_path, out=None):
 
     big_predicted = predict(model, data["big_x"], meta)
     result["network"]["big"] = metrics(big_predicted, data["big_y"], meta)
+    if not meta["stochastic"]:
+        x_test, _ = part(data, "test")
+        result["rollout"] = rollout_accuracy(model, meta, x_test)
+        is_2d = meta["grid_size"][0] > 1
+        has_3x3_neighborhood = meta["kind"] == "discrete" and meta["radius"] == 1
+        if is_2d and has_3x3_neighborhood and len(meta["states"]) ** 9 <= 20_000:
+            result["all_neighborhoods"] = all_neighborhoods_test(model, meta)
+
     if out is None:
         out = "results/" + Path(dataset_path).stem + ".json"
     out = Path(out)
